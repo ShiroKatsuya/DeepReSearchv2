@@ -10,6 +10,7 @@ import Footer from './components/Footer';
 import { getSimulationForQuery } from './data/simulationData';
 import { useModelConfig } from './hooks/useModelConfig';
 import { startDeepResearch } from './services/api';
+import { getResultsFromAnswer } from './utils/liveResultsAdapter';
 import './App.css';
 
 export default function App() {
@@ -18,6 +19,8 @@ export default function App() {
     const [simulationData, setSimulationData] = useState(null);
     const [results, setResults] = useState(null);
     const [liveSteps, setLiveSteps] = useState([]);
+    const [liveStepData, setLiveStepData] = useState({});
+    const [liveStepPhaseFromBackend, setLiveStepPhaseFromBackend] = useState(null);
     const abortRef = useRef(null);
 
     const modelConfig = useModelConfig();
@@ -29,6 +32,8 @@ export default function App() {
         setSearchState('searching');
         setResults(null);
         setLiveSteps([]);
+        setLiveStepData({});
+        setLiveStepPhaseFromBackend(null);
 
         const useSimulation = modelConfig.isSimulation || !modelConfig.backendReachable;
 
@@ -60,21 +65,19 @@ export default function App() {
                 onVisit: (url) => {
                     setLiveSteps(prev => [...prev, { type: 'visit', url, timestamp: Date.now() }]);
                 },
+                onPhase: (phaseIndex, payload) => {
+                    setLiveStepPhaseFromBackend(phaseIndex);
+                    setLiveStepData(prev => ({ ...prev, [phaseIndex]: payload }));
+                },
                 onAnswer: (answer) => {
-                    setResults({
-                        answer: answer.content,
+                    setResults(getResultsFromAnswer({
+                        ...answer,
+                        content: answer.content,
+                        annotations: answer.annotations,
                         confidence: 0.92,
-                        sources: (answer.annotations || []).map(a => ({
-                            title: a.url_citation?.title || a.url_citation?.url || 'Source',
-                            url: a.url_citation?.url || '#',
-                            snippet: '',
-                            type: 'web',
-                        })),
-                        usage: answer.usage,
-                        visitedURLs: answer.visitedURLs,
-                        readURLs: answer.readURLs,
-                    });
-                    setSearchState('complete');
+                    }));
+                    // Brief delay so the final phase (Synthesis) is visible before showing results
+                    setTimeout(() => setSearchState('complete'), 600);
                 },
                 onError: (error) => {
                     console.error('Research error:', error);
@@ -106,6 +109,8 @@ export default function App() {
         setSimulationData(null);
         setResults(null);
         setLiveSteps([]);
+        setLiveStepData({});
+        setLiveStepPhaseFromBackend(null);
     }, []);
 
     useEffect(() => {
@@ -142,6 +147,18 @@ export default function App() {
                                 onComplete={handleSimulationComplete}
                                 isLive={searchState === 'streaming'}
                                 liveSteps={liveSteps}
+                                liveStepData={liveStepData}
+                                liveStepPhase={liveStepPhaseFromBackend !== null
+                                    ? liveStepPhaseFromBackend
+                                    : (() => {
+                                        const hasSearch = liveSteps.some(s => s.type === 'search');
+                                        const hasVisit = liveSteps.some(s => s.type === 'visit');
+                                        const visitCount = liveSteps.filter(s => s.type === 'visit').length;
+                                        const searchCount = liveSteps.filter(s => s.type === 'search').length;
+                                        if (hasVisit) return visitCount >= 2 ? 4 : 3;
+                                        if (hasSearch) return searchCount >= 2 ? 2 : 1;
+                                        return 0;
+                                    })()}
                             />
                         </motion.div>
                     )}

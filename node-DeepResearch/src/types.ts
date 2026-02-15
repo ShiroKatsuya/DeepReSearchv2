@@ -314,6 +314,52 @@ export interface ChatCompletionResponse {
   relatedImages?: string[];
 }
 
+// Simulation-compatible payload types (unified frontend format)
+export type SimulationMedicalConcept = {
+  term: string;
+  type: string;
+  meshId?: string | null;
+  color: string;
+};
+
+export type QueryAnalysis = {
+  originalQuery: string;
+  medicalConcepts: SimulationMedicalConcept[];
+  expandedTerms: string[];
+  searchStrategy: string;
+};
+
+export type SimulationDocument = {
+  id: string;
+  title: string;
+  url: string;
+  authors?: string[];
+  journal?: string;
+  year?: number;
+  volume?: string;
+  pages?: string;
+  doi?: string;
+  pmid?: string;
+  evidenceType: string;
+  relevanceScore: number;
+  excerpt: string;
+  highlightTerms?: string[];
+};
+
+export type SynthesisPayload = {
+  summary: string;
+  confidence: number;
+  evidenceLevel: string;
+  keyFindings: string[];
+  limitations?: string;
+};
+
+export type UnifiedResult = {
+  queryAnalysis: QueryAnalysis;
+  synthesis: SynthesisPayload;
+  retrievedDocuments: SimulationDocument[];
+};
+
 export interface ChatCompletionChunk {
   id: string;
   object: 'chat.completion.chunk';
@@ -329,6 +375,9 @@ export interface ChatCompletionChunk {
       url?: string;
       query?: string;
       annotations?: Array<URLAnnotation>;
+      phase?: number;
+      payload?: unknown;
+      unifiedResult?: UnifiedResult;
     };
     logprobs: null;
     finish_reason: null | 'stop' | 'thinking_end' | 'error';

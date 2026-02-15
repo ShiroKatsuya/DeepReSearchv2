@@ -29,6 +29,8 @@ interface GenerateOptions<T> {
   system?: string;
   messages?: CoreMessage[];
   numRetries?: number;
+  /** When all recovery fails, return this instead of throwing. Enables graceful degradation. */
+  fallbackObject?: T;
 }
 
 export class ObjectGeneratorSafe {
@@ -144,6 +146,7 @@ export class ObjectGeneratorSafe {
       system,
       messages,
       numRetries = 0,
+      fallbackObject,
     } = options;
 
     if (!model || !schema) {
@@ -214,7 +217,7 @@ export class ObjectGeneratorSafe {
 
       // First fallback: Try manual parsing of the error response
       try {
-        const errorResult = await this.handleGenerateObjectError<T>(error);
+        const errorResult = await this.handleGenerateObjectError<T>(error, options);
         this.tokenTracker.trackUsage(model, errorResult.usage);
         return errorResult;
 
@@ -228,19 +231,33 @@ export class ObjectGeneratorSafe {
             prompt,
             system,
             messages,
-            numRetries: numRetries - 1
+            numRetries: numRetries - 1,
+            fallbackObject,
           });
-        } else {
-          // Second fallback: Try with fallback model if provided
+        }
+
+        // If fallbackObject is provided, return it immediately to avoid noisy fallback model attempts
+        if (fallbackObject !== undefined) {
+          logWarning(`${model} failed on object generation; using fallback object`);
+          return {
+            object: fallbackObject,
+            usage: { promptTokens: 0, completionTokens: 0, totalTokens: 0 } as LanguageModelUsage,
+          };
+        }
+
+        {
+          // Second fallback: Try with fallback model if provided (no fallbackObject)
           logWarning(`${model} failed on object generation -> manual parsing failed -> trying fallback with distilled schema`);
           try {
             let failedOutput = '';
 
             if (NoObjectGeneratedError.isInstance(parseError)) {
-              failedOutput = (parseError as any).text;
-              logDebug(`Failed output: ${failedOutput}`);
-              // find last `"url":` appear in the string, which is the source of the problem
-              failedOutput = failedOutput.slice(0, Math.min(failedOutput.lastIndexOf('"url":'), 8000));
+              const raw = (parseError as any).text;
+              if (typeof raw === 'string' && raw.length > 0) {
+                const idx = raw.lastIndexOf('"url":');
+                failedOutput = idx >= 0 ? raw.slice(0, Math.min(idx, 8000)) : raw.slice(0, 8000);
+              }
+              logDebug(`Failed output length: ${failedOutput.length}`);
             }
             logDebug(`Prompt: ${failedOutput}`);
 
@@ -275,11 +292,18 @@ export class ObjectGeneratorSafe {
           } catch (fallbackError) {
             // If fallback model also fails, try parsing its error response
             try {
-              const lastChanceResult = await this.handleGenerateObjectError<T>(fallbackError);
+              const lastChanceResult = await this.handleGenerateObjectError<T>(fallbackError, options);
               this.tokenTracker.trackUsage('fallback', lastChanceResult.usage);
               return lastChanceResult;
             } catch (finalError) {
-              logError(`All recovery mechanisms failed`);
+              if (fallbackObject !== undefined) {
+                logWarning('All recovery mechanisms failed; using fallback object');
+                return {
+                  object: fallbackObject,
+                  usage: { promptTokens: 0, completionTokens: 0, totalTokens: 0 } as LanguageModelUsage,
+                };
+              }
+              logError('All recovery mechanisms failed');
               throw error; // Throw original error for better debugging
             }
           }
@@ -288,45 +312,58 @@ export class ObjectGeneratorSafe {
     }
   }
 
-  private async handleGenerateObjectError<T>(error: unknown): Promise<GenerateObjectResult<T>> {
+  private async handleGenerateObjectError<T>(error: unknown, options?: GenerateOptions<T>): Promise<GenerateObjectResult<T>> {
     if (NoObjectGeneratedError.isInstance(error)) {
-      logWarning('Object not generated according to schema, fallback to manual parsing', { error });
-      const rawText = (error as any).text;
+      const err = error as { text?: string; response?: { rawResponse?: { body?: string }; body?: string } & Record<string, unknown>; cause?: { message?: string; text?: string } };
+      logWarning('Object not generated according to schema, fallback to manual parsing');
+      let rawText = err.text;
 
-      if (!rawText) {
-        logWarning('No text generated in error object, cannot parse manually');
+      // When .text is empty, try alternative sources (AI SDK may not always populate it)
+      if (!rawText || typeof rawText !== 'string') {
+        if (typeof err.response?.rawResponse?.body === 'string') rawText = err.response.rawResponse.body;
+        else if (typeof (err.response as any)?.body === 'string') rawText = (err.response as any).body;
+        else if (err.cause && typeof (err.cause as any).text === 'string') rawText = (err.cause as any).text;
+      }
+
+      if (!rawText || typeof rawText !== 'string') {
+        logWarning('No text in error object, cannot parse manually');
+        if (options?.fallbackObject !== undefined) {
+          return {
+            object: options.fallbackObject,
+            usage: { promptTokens: 0, completionTokens: 0, totalTokens: 0 } as LanguageModelUsage,
+          };
+        }
         throw error;
       }
 
+      const usage = (err as any).usage || { promptTokens: 0, completionTokens: 0, totalTokens: 0 };
       // 1. First try standard JSON parsing
       try {
         const partialResponse = JSON.parse(rawText);
         logDebug('JSON parse success!');
-        return {
-          object: partialResponse as T,
-          usage: (error as any).usage || { promptTokens: 0, completionTokens: 0, totalTokens: 0 }
-        };
-      } catch (jsonError) {
+        return { object: partialResponse as T, usage };
+      } catch {
         // 2. Try jsonrepair to fix truncated/malformed JSON
         try {
           const jsonrepair = await getJsonRepair();
           const repairedJson = jsonrepair(rawText);
           const repairedResponse = JSON.parse(repairedJson);
           logDebug('jsonrepair parse success!');
-          return {
-            object: repairedResponse as T,
-            usage: (error as any).usage || { promptTokens: 0, completionTokens: 0, totalTokens: 0 }
-          };
-        } catch (repairError) {
+          return { object: repairedResponse as T, usage };
+        } catch {
           // 3. Try Hjson for lenient parsing (trailing commas, comments, etc.)
           try {
             const hjsonResponse = Hjson.parse(rawText);
             logDebug('Hjson parse success!');
-            return {
-              object: hjsonResponse as T,
-              usage: (error as any).usage || { promptTokens: 0, completionTokens: 0, totalTokens: 0 }
-            };
+            return { object: hjsonResponse as T, usage };
           } catch (hjsonError) {
+            if (options?.fallbackObject !== undefined) {
+              logWarning('JSON parsing failed (model returned non-JSON); using fallback object');
+              return {
+                object: options.fallbackObject,
+                usage: { promptTokens: 0, completionTokens: 0, totalTokens: 0 } as LanguageModelUsage,
+              };
+            }
             logError('All JSON parsing attempts failed (JSON, jsonrepair, Hjson):', { error: hjsonError });
             throw error;
           }

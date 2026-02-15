@@ -45,12 +45,12 @@ export async function checkOllamaHealth() {
  * Streams SSE chunks for thinking progress + final answer.
  *
  * @param {string} query - The research query
- * @param {object} callbacks - { onThink, onSearch, onVisit, onAnswer, onError, onDone }
+ * @param {object} callbacks - { onThink, onSearch, onVisit, onPhase, onAnswer, onError, onDone }
  * @param {AbortSignal} signal - Optional abort signal
  * @returns {Promise<void>}
  */
 export async function startDeepResearch(query, callbacks = {}, signal = null) {
-    const { onThink, onSearch, onVisit, onAnswer, onError, onDone } = callbacks;
+    const { onThink, onSearch, onVisit, onPhase, onAnswer, onError, onDone } = callbacks;
 
     try {
         const response = await fetch(`${API_BASE}/v1/chat/completions`, {
@@ -97,6 +97,12 @@ export async function startDeepResearch(query, callbacks = {}, signal = null) {
                     const delta = choice.delta;
                     const finishReason = choice.finish_reason;
 
+                    // Simulation-compatible phase payload (0..4)
+                    if (typeof delta?.phase === 'number' && delta?.payload !== undefined) {
+                        onPhase?.(delta.phase, delta.payload);
+                        continue;
+                    }
+
                     // Visited URL event
                     if (delta?.url) {
                         onVisit?.(delta.url);
@@ -116,10 +122,11 @@ export async function startDeepResearch(query, callbacks = {}, signal = null) {
                     }
 
                     // Final answer
-                    if (finishReason === 'stop' && delta?.content) {
+                    if (finishReason === 'stop' && (delta?.content !== undefined || delta?.unifiedResult !== undefined)) {
                         onAnswer?.({
-                            content: delta.content,
+                            content: delta.content ?? '',
                             annotations: delta.annotations || [],
+                            unifiedResult: delta.unifiedResult,
                             usage: chunk.usage,
                             visitedURLs: chunk.visitedURLs || [],
                             readURLs: chunk.readURLs || [],

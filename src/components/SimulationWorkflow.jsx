@@ -6,7 +6,7 @@ import StepIndicator from './StepIndicator';
 import { workflowSteps } from '../data/simulationData';
 import { SimulationEngine } from '../utils/simulationEngine';
 
-export default function SimulationWorkflow({ simulationData, onComplete, isLive = false, liveSteps = [] }) {
+export default function SimulationWorkflow({ simulationData, onComplete, isLive = false, liveSteps = [], liveStepData = {}, liveStepPhase = 0 }) {
     const { t } = useTranslation();
     const [currentStep, setCurrentStep] = useState(-1);
     const [completedSteps, setCompletedSteps] = useState([]);
@@ -78,7 +78,7 @@ export default function SimulationWorkflow({ simulationData, onComplete, isLive 
                         animate={{ opacity: 1, y: 0 }}
                     >
                         <Loader2 size={22} className="spin" />
-                        {t('simulation.live_title')}
+                        {liveStepData[0] != null ? t('simulation.progress_title') : t('simulation.live_title')}
                         <span style={{
                             display: 'inline-block',
                             marginLeft: '8px',
@@ -94,69 +94,92 @@ export default function SimulationWorkflow({ simulationData, onComplete, isLive 
                             {t('simulation.live_badge')}
                         </span>
                     </motion.h2>
+                    {liveStepData[0]?.originalQuery && (
+                        <p className="simulation__query">
+                            {t('simulation.analyzing')} <em>"{liveStepData[0].originalQuery}"</em>
+                        </p>
+                    )}
                 </div>
 
+                <StepIndicator
+                    steps={translatedSteps}
+                    currentStep={liveStepPhase}
+                    completedSteps={Array.from({ length: liveStepPhase }, (_, i) => i)}
+                />
+
                 <div className="simulation__workspace" style={{ maxHeight: '500px', overflowY: 'auto' }}>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', padding: '16px' }}>
-                        {liveSteps.map((step, i) => (
-                            <motion.div
-                                key={i}
-                                initial={{ opacity: 0, x: -10 }}
-                                animate={{ opacity: 1, x: 0 }}
-                                transition={{ duration: 0.2 }}
-                                style={{
-                                    padding: '10px 14px',
-                                    borderRadius: '8px',
-                                    background: 'var(--color-surface-elevated)',
-                                    border: '1px solid var(--color-border)',
-                                    fontSize: '0.85rem',
-                                }}
-                            >
-                                {step.type === 'thinking' && (
-                                    <div style={{ display: 'flex', gap: '8px', alignItems: 'flex-start' }}>
-                                        <Sparkles size={14} style={{ color: '#8b5cf6', flexShrink: 0, marginTop: '2px' }} />
-                                        <span style={{ color: 'var(--color-text-secondary)', lineHeight: 1.5 }}>
-                                            {step.content}
-                                        </span>
-                                    </div>
-                                )}
-                                {step.type === 'search' && (
-                                    <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                                        <Search size={14} style={{ color: '#3b82f6', flexShrink: 0 }} />
-                                        <span style={{ color: '#3b82f6', fontWeight: 500 }}>
-                                            {t('simulation.searching')} {step.query}
-                                        </span>
-                                    </div>
-                                )}
-                                {step.type === 'visit' && (
-                                    <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                                        <FileText size={14} style={{ color: '#10b981', flexShrink: 0 }} />
-                                        <span style={{ color: '#10b981' }}>
-                                            {t('simulation.reading')} <a href={step.url} target="_blank" rel="noopener noreferrer"
-                                                style={{ color: '#10b981', textDecoration: 'underline' }}>
-                                                {new URL(step.url).hostname}
-                                            </a>
-                                        </span>
-                                    </div>
-                                )}
-                            </motion.div>
-                        ))}
-                        {liveSteps.length === 0 && (
-                            <div style={{ textAlign: 'center', padding: '40px', color: 'var(--color-text-muted)' }}>
-                                <Loader2 size={24} className="spin" />
-                                <p style={{ marginTop: '8px' }}>{t('simulation.connecting')}</p>
-                            </div>
-                        )}
-                        <div ref={liveEndRef} />
-                    </div>
+                    {liveStepData[liveStepPhase] != null ? (
+                        <div style={{ padding: '16px' }}>
+                            <AnimatePresence mode="wait">
+                                {liveStepPhase === 0 && <QueryAnalysisView key="live-step0" data={liveStepData[0]} progress={100} />}
+                                {liveStepPhase === 1 && <SemanticRetrievalView key="live-step1" data={liveStepData[1]} progress={100} />}
+                                {liveStepPhase === 2 && <RelevanceRankingView key="live-step2" data={liveStepData[2]} progress={100} />}
+                                {liveStepPhase === 3 && <EvidenceExtractionView key="live-step3" data={liveStepData[3]} progress={100} />}
+                                {liveStepPhase === 4 && <SynthesisView key="live-step4" data={liveStepData[4]} progress={100} />}
+                            </AnimatePresence>
+                        </div>
+                    ) : (
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', padding: '16px' }}>
+                            {liveSteps.map((step, i) => (
+                                <motion.div
+                                    key={i}
+                                    initial={{ opacity: 0, x: -10 }}
+                                    animate={{ opacity: 1, x: 0 }}
+                                    transition={{ duration: 0.2 }}
+                                    style={{
+                                        padding: '10px 14px',
+                                        borderRadius: '8px',
+                                        background: 'var(--color-surface-elevated)',
+                                        border: '1px solid var(--color-border)',
+                                        fontSize: '0.85rem',
+                                    }}
+                                >
+                                    {step.type === 'thinking' && (
+                                        <div style={{ display: 'flex', gap: '8px', alignItems: 'flex-start' }}>
+                                            <Sparkles size={14} style={{ color: '#8b5cf6', flexShrink: 0, marginTop: '2px' }} />
+                                            <span style={{ color: 'var(--color-text-secondary)', lineHeight: 1.5 }}>
+                                                {step.content}
+                                            </span>
+                                        </div>
+                                    )}
+                                    {step.type === 'search' && (
+                                        <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                                            <Search size={14} style={{ color: '#3b82f6', flexShrink: 0 }} />
+                                            <span style={{ color: '#3b82f6', fontWeight: 500 }}>
+                                                {t('simulation.searching')} {step.query}
+                                            </span>
+                                        </div>
+                                    )}
+                                    {step.type === 'visit' && (
+                                        <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                                            <FileText size={14} style={{ color: '#10b981', flexShrink: 0 }} />
+                                            <span style={{ color: '#10b981' }}>
+                                                {t('simulation.reading')}{' '}
+                                                <a href={step.url} target="_blank" rel="noopener noreferrer" style={{ color: '#10b981', textDecoration: 'underline' }}>
+                                                    {(() => { try { return new URL(step.url).hostname; } catch { return step.url || ''; } })()}
+                                                </a>
+                                            </span>
+                                        </div>
+                                    )}
+                                </motion.div>
+                            ))}
+                            {liveSteps.length === 0 && (
+                                <div style={{ textAlign: 'center', padding: '40px', color: 'var(--color-text-muted)' }}>
+                                    <Loader2 size={24} className="spin" />
+                                    <p style={{ marginTop: '8px' }}>{t('simulation.connecting')}</p>
+                                </div>
+                            )}
+                            <div ref={liveEndRef} />
+                        </div>
+                    )}
                 </div>
 
                 {/* Animated progress indicator */}
                 <div className="simulation__progress">
                     <motion.div
                         className="simulation__progress-fill"
-                        animate={{ width: liveSteps.length > 0 ? '60%' : '10%' }}
-                        transition={{ duration: 1 }}
+                        animate={{ width: `${((liveStepPhase + (liveSteps.length > 0 ? 0.5 : 0)) / workflowSteps.length) * 100}%` }}
+                        transition={{ duration: 0.5 }}
                     />
                 </div>
             </motion.section>
@@ -375,8 +398,8 @@ function RelevanceRankingView({ data, progress }) {
                         >
                             <span className="sim-step__rank-pos">#{i + 1}</span>
                             <div className="sim-step__rank-info">
-                                <span className="sim-step__rank-title">{doc.title.slice(0, 60)}...</span>
-                                <span className="sim-step__rank-journal">{doc.journal}, {doc.year}</span>
+                                <span className="sim-step__rank-title">{doc.title?.slice(0, 60)}{(doc.title?.length ?? 0) > 60 ? '...' : ''}</span>
+                                <span className="sim-step__rank-journal">{[doc.journal, doc.year].filter(Boolean).join(', ') || doc.url || ''}</span>
                             </div>
                             <div className="sim-step__rank-bar-container">
                                 <motion.div

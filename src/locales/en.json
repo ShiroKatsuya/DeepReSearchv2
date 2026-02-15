@@ -159,6 +159,7 @@
         "low": "Low Confidence"
     },
     "evidence": {
+        "web": "Web Source",
         "Systematic Review": "Systematic Review",
         "Randomized Controlled Trial": "Randomized Controlled Trial",
         "Clinical Guideline": "Clinical Guideline",
@@ -173,6 +174,8 @@
         "relevance": "Relevance",
         "view_doi": "View DOI",
         "view_pubmed": "View on PubMed",
-        "source_index": "Source {{index}}"
+        "source_index": "Source {{index}}",
+        "untitled": "Untitled Source",
+        "view_source": "View source"
     }
 }

@@ -562,6 +562,14 @@ export async function evaluateQuestion(
   trackers: TrackerContext,
   schemaGen: Schemas
 ): Promise<EvaluationType[]> {
+  const questionEvalFallback = {
+    think: '',
+    needsDefinitive: false,
+    needsFreshness: false,
+    needsPlurality: false,
+    needsCompleteness: false,
+  };
+
   try {
     const generator = new ObjectGeneratorSafe(trackers.tokenTracker);
     const prompt = getQuestionEvaluationPrompt(question);
@@ -570,7 +578,8 @@ export async function evaluateQuestion(
       model: TOOL_NAME,
       schema: schemaGen.getQuestionEvaluateSchema(),
       system: prompt.system,
-      prompt: prompt.user
+      prompt: prompt.user,
+      fallbackObject: questionEvalFallback,
     });
 
 
@@ -583,14 +592,17 @@ export async function evaluateQuestion(
     if (result.object.needsCompleteness) types.push('completeness');
 
     logInfo(TOOL_NAME, { question, types });
-    trackers?.actionTracker.trackThink(result.object.think);
+    if (result.object.think) {
+      trackers?.actionTracker.trackThink(result.object.think);
+    }
 
     // Always evaluate definitive first, then freshness (if needed), then plurality (if needed)
     return types;
 
   } catch (error) {
-    logError('Error in question evaluation:', { error });
-    // Default to no check
+    logWarning('Question evaluation failed, continuing without evaluation types', {
+      message: (error as Error)?.message,
+    });
     return [];
   }
 }

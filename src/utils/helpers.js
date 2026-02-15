@@ -33,7 +33,8 @@ export const highlightText = (text, terms) => {
 };
 
 export const formatScore = (score) => {
-    return Math.round(score * 100);
+    const s = score ?? 0.8;
+    return Math.round((typeof s === 'number' ? s : 0.8) * 100);
 };
 
 export const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));

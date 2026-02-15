@@ -7,7 +7,8 @@ import SourceCard from './SourceCard';
 export default function ResultsPanel({ results }) {
     const { t } = useTranslation();
     if (!results) return null;
-    const { synthesis, retrievedDocuments } = results;
+    const synthesis = results.synthesis ?? {};
+    const retrievedDocuments = results.retrievedDocuments ?? [];
 
     const renderSummary = (text) => {
         // Convert **bold** and [n] citations
@@ -57,12 +58,14 @@ export default function ResultsPanel({ results }) {
                         <h3>{t('results.summary_title')}</h3>
                     </div>
                     <div className="results__summary-text">
-                        {renderSummary(synthesis.summary)}
+                        {renderSummary(synthesis.summary ?? '')}
                     </div>
-                    <div className="results__evidence-level">
-                        <BookOpen size={14} />
-                        <span>{synthesis.evidenceLevel}</span>
-                    </div>
+                    {synthesis.evidenceLevel && (
+                        <div className="results__evidence-level">
+                            <BookOpen size={14} />
+                            <span>{synthesis.evidenceLevel}</span>
+                        </div>
+                    )}
                 </motion.div>
 
                 <motion.div
@@ -72,7 +75,7 @@ export default function ResultsPanel({ results }) {
                     transition={{ delay: 0.4 }}
                 >
                     <h3>{t('results.confidence_title')}</h3>
-                    <ConfidenceIndicator score={synthesis.confidence} size={140} />
+                    <ConfidenceIndicator score={synthesis.confidence ?? 0} size={140} />
                     <p className="results__confidence-note">
                         {t('results.confidence_note')}
                     </p>
@@ -88,7 +91,7 @@ export default function ResultsPanel({ results }) {
             >
                 <h3 className="results__section-title">{t('results.findings')}</h3>
                 <ul className="results__findings-list">
-                    {synthesis.keyFindings.map((finding, i) => (
+                    {(synthesis.keyFindings ?? []).map((finding, i) => (
                         <motion.li
                             key={i}
                             initial={{ opacity: 0, x: -15 }}
@@ -130,7 +133,7 @@ export default function ResultsPanel({ results }) {
                 </h3>
                 <div className="results__sources-grid">
                     {retrievedDocuments.map((source, i) => (
-                        <SourceCard key={source.id} source={source} index={i} />
+                        <SourceCard key={source?.id ?? `source-${i}`} source={source} index={i} />
                     ))}
                 </div>
             </motion.div>

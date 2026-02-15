@@ -45,6 +45,7 @@
         "low": "Kepercayaan Rendah"
     },
     "evidence": {
+        "web": "Sumber Web",
         "Systematic Review": "Tinjauan Sistematis",
         "Randomized Controlled Trial": "Uji Terkontrol Acak",
         "Clinical Guideline": "Pedoman Klinis",
@@ -59,7 +60,9 @@
         "relevance": "Relevansi",
         "view_doi": "Lihat DOI",
         "view_pubmed": "Lihat di PubMed",
-        "source_index": "Sumber {{index}}"
+        "source_index": "Sumber {{index}}",
+        "untitled": "Sumber Tanpa Judul",
+        "view_source": "Lihat sumber"
     },
     "status": {
         "initializing": "Menginisialisasi...",
