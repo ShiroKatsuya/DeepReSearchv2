@@ -1,6 +1,11 @@
 import { ZodObject } from 'zod';
 import { CoreMessage } from 'ai';
-import { SEARCH_PROVIDER, STEP_SLEEP } from "./config";
+import {
+  SEARCH_PROVIDER, STEP_SLEEP,
+  RETRIEVAL_TOP_K, RETRIEVAL_MAX_DOCS, ARTICLES_SCANNED_LIMIT,
+  SYNTHESIS_MAX_TOKENS, SYNTHESIS_MAX_STEPS,
+  RANKING_MAX_ITEMS, RANKING_SCORE_THRESHOLD, RANKING_LOW_SCORE_THRESHOLD
+} from "./config";
 import fs from 'fs/promises';
 import { SafeSearchType, search as duckSearch } from "duck-duck-scrape";
 import { braveSearch } from "./tools/brave-search";
@@ -8,6 +13,7 @@ import { rewriteQuery } from "./tools/query-rewriter";
 import { dedupQueries } from "./tools/jina-dedup";
 import { evaluateAnswer, evaluateQuestion } from "./tools/evaluator";
 import { analyzeSteps } from "./tools/error-analyzer";
+import { generateQueryAnalysis } from "./tools/query-analyzer";
 import { TokenTracker } from "./utils/token-tracker";
 import { ActionTracker } from "./utils/action-tracker";
 import {
@@ -50,6 +56,10 @@ import { reduceAnswers } from './tools/reducer';
 import { AxiosError } from 'axios';
 import { dedupImagesWithEmbeddings, filterImages } from './utils/image-tools';
 import { serpCluster } from './tools/serp-cluster';
+import { convertToSimulationDocument, extractKeyFindingsFromMarkdown } from './utils/simulation-tools';
+import { getSummaryFromEvidence } from './utils/synthesis-from-evidence';
+import { scoreEvidenceDocuments } from './tools/evidence-scorer';
+import { SimulationDocument, SynthesisPayload } from './types';
 
 async function wait(seconds: number) {
   logDebug(`Waiting ${seconds}s...`);
@@ -144,7 +154,7 @@ ${context.join('\n')}
 
   // Build actions section
 
-  const urlList = sortSelectURLs(allURLs || [], 20);
+  const urlList = sortSelectURLs(allURLs || [], RANKING_MAX_ITEMS);
   if (allowRead && urlList.length > 0) {
     const urlListStr = urlList
       .map((item, idx) => `  - [idx=${idx + 1}] [weight=${item.score.toFixed(2)}] "${item.url}": "${item.merged.slice(0, 50)}"`)
@@ -275,7 +285,7 @@ async function updateReferences(thisStep: AnswerAction, allURLs: Record<string, 
   logDebug('Updated references:', { references: thisStep.references });
 }
 
-async function executeSearchQueries(
+export async function executeSearchQueries(
   keywordsQueries: any[],
   context: TrackerContext,
   allURLs: Record<string, SearchSnippet>,
@@ -292,8 +302,25 @@ async function executeSearchQueries(
   const newKnowledge: KnowledgeItem[] = [];
   const searchedQueries: string[] = [];
   context.actionTracker.trackThink('search_for', SchemaGen.languageCode, { keywords: uniqQOnly.join(', ') });
+
+  // If limit already reached, do not re-enter Phase 1
+  if (Object.keys(allURLs).length >= ARTICLES_SCANNED_LIMIT) {
+    logDebug('Articles scanned limit already reached, skipping executeSearchQueries', { limit: ARTICLES_SCANNED_LIMIT });
+    return { newKnowledge: [], searchedQueries: [] };
+  }
+
+  // Phase 1: Retrieval — emit only when we have documents (no empty initial emission)
+  const dbDisplay = searchProvider === 'jina' ? 'PubMed, Cochrane Library, ClinicalTrials.gov' :
+    searchProvider === 'serper' ? 'Web (Serper)' :
+      searchProvider === 'brave' ? 'Web (Brave)' :
+        searchProvider === 'ollama' ? 'PubMed, Cochrane Library, ClinicalTrials.gov' : 'Web';
+
   let utilityScore = 0;
   for (const query of keywordsQueries) {
+    if (Object.keys(allURLs).length >= ARTICLES_SCANNED_LIMIT) {
+      logDebug('Articles scanned limit reached, skipping further retrieval', { limit: ARTICLES_SCANNED_LIMIT });
+      break;
+    }
     let results: UnNormalizedSearchSnippet[] = [];
     const oldQuery = query.q;
     if (onlyHostnames && onlyHostnames.length > 0) {
@@ -305,7 +332,7 @@ async function executeSearchQueries(
       switch (searchProvider || SEARCH_PROVIDER) {
         case 'jina':
         case 'arxiv':
-          const num = meta ? undefined : 30;
+          const num = meta ? undefined : RETRIEVAL_TOP_K;
           results = (await search(query, searchProvider, num, meta, context.tokenTracker)).response.results || [];
           break;
         case 'duck':
@@ -353,15 +380,17 @@ async function executeSearchQueries(
       })
       .filter(Boolean) as SearchSnippet[]; // Filter out null entries and assert type
 
-    minResults.forEach(r => {
+    const currentCount = Object.keys(allURLs).length;
+    for (const r of minResults) {
+      if (Object.keys(allURLs).length >= ARTICLES_SCANNED_LIMIT) break;
       utilityScore = utilityScore + addToAllURLs(r, allURLs);
       webContents[r.url] = {
         title: r.title,
         // full: r.description,
         chunks: [r.description],
         chunk_positions: [[0, r.description?.length]],
-      }
-    });
+      };
+    }
 
     searchedQueries.push(query.q)
 
@@ -391,6 +420,15 @@ async function executeSearchQueries(
           searchRequests: [oldQuery]
         } as SearchAction
       })
+
+      // Update Phase 1 with results (capped by ARTICLES_SCANNED_LIMIT)
+      const allDocs = Object.values(allURLs).map((u, i) => convertToSimulationDocument(u, i));
+      const currentDocs = allDocs.slice(0, ARTICLES_SCANNED_LIMIT);
+      context.actionTracker.trackPhase(1, {
+        databases: dbDisplay.split(', ').map(s => s.trim()),
+        totalSearched: Math.min(allDocs.length, ARTICLES_SCANNED_LIMIT),
+        documents: currentDocs
+      });
     }
 
 
@@ -417,23 +455,24 @@ function includesEval(allChecks: RepeatEvaluationType[], evalType: EvaluationTyp
 }
 
 export async function getResponse(question?: string,
-  tokenBudget: number = 1_000_000,
+  tokenBudget: number = SYNTHESIS_MAX_TOKENS,
   maxBadAttempts: number = 2,
   existingContext?: Partial<TrackerContext>,
   messages?: Array<CoreMessage>,
-  numReturnedURLs: number = 100,
+  numReturnedURLs: number = RETRIEVAL_MAX_DOCS,
   noDirectAnswer: boolean = false,
   boostHostnames: string[] = [],
   badHostnames: string[] = [],
   onlyHostnames: string[] = [],
   maxRef: number = 10,
-  minRelScore: number = 0.80,
+  minRelScore: number = RANKING_SCORE_THRESHOLD, // Default was 0.80 but we use config now if passed, or default to 0.0? Logic check: if using config, we should respect it.
   languageCode: string | undefined = undefined,
   searchLanguageCode?: string,
   searchProvider?: string,
   withImages: boolean = false,
-  teamSize: number = 1
-): Promise<{ result: StepAction; context: TrackerContext; visitedURLs: string[], readURLs: string[], allURLs: string[], imageReferences?: ImageReference[] }> {
+  teamSize: number = 1,
+  maxSteps: number = SYNTHESIS_MAX_STEPS // Default to a high number if not specified
+): Promise<{ result: StepAction; context: TrackerContext; visitedURLs: string[], readURLs: string[], allURLs: SearchSnippet[], imageReferences?: ImageReference[] }> {
 
   let step = 0;
   let totalStep = 0;
@@ -499,6 +538,12 @@ export async function getResponse(question?: string,
   const regularBudget = tokenBudget * 0.85;
   const finalAnswerPIP: string[] = [];
   let trivialQuestion = false;
+  /** Pipeline lock: retrieval runs once per run; after that we use cached docs only. */
+  let retrievalCompletedForRun = false;
+  /** Snapshot of allURLs after first retrieval; ranking and later stages use only this set. */
+  let retrievalCache: Record<string, SearchSnippet> | null = null;
+  /** Phase 2 (ranking) runs exactly once; we reuse weightedURLs after that. */
+  let rankingCompletedForRun = false;
 
   // add all mentioned URLs in messages to allURLs
   messages.forEach(m => {
@@ -515,7 +560,17 @@ export async function getResponse(question?: string,
     });
   })
 
-  while (context.tokenTracker.getTotalUsage().totalTokens < regularBudget) {
+  // Phase 0: Query Analysis
+  if (totalStep === 0) {
+    const queryAnalysis = await generateQueryAnalysis(question, context);
+    logDebug("Phase 0 Emission:", { queryAnalysis });
+    context.actionTracker.trackPhase(0, queryAnalysis);
+  }
+
+  logInfo(`Agent starting with maxSteps: ${maxSteps}`, { maxSteps });
+
+  while (context.tokenTracker.getTotalUsage().totalTokens < regularBudget && totalStep < maxSteps) {
+    logInfo(`Loop check: totalStep ${totalStep} < maxSteps ${maxSteps}`, {});
     // add 1s delay to avoid rate limiting
     step++;
     totalStep++;
@@ -550,22 +605,91 @@ export async function getResponse(question?: string,
     }
 
 
-    if (allURLs && Object.keys(allURLs).length > 0) {
-      // rerank urls
-      weightedURLs = rankURLs(
-        filterURLs(allURLs, visitedURLs, badHostnames, onlyHostnames),
-        {
-          question: currentQuestion,
-          boostHostnames
-        }, context);
+    // Ranking uses cached retrieval set only; run Phase 2 exactly once
+    const sourceForRanking = retrievalCache ?? allURLs;
+    if (sourceForRanking && Object.keys(sourceForRanking).length > 0) {
+      if (!rankingCompletedForRun) {
+        const filtered = filterURLs(sourceForRanking, visitedURLs, badHostnames, onlyHostnames);
+        const { weightedURLs: ranked, replacementReasoning } = await rankURLs(
+          filtered,
+          {
+            question: currentQuestion,
+            boostHostnames,
+            maxDocs: RANKING_MAX_ITEMS
+          },
+          context
+        );
+        // improve diversity by keep top 2 urls of each hostname; then cap to exactly N
+        weightedURLs = keepKPerHostname(ranked, 2).slice(0, RANKING_MAX_ITEMS);
+        logDebug('Weighted URLs:', { count: weightedURLs.length });
+        rankingCompletedForRun = true;
 
-      // improve diversity by keep top 2 urls of each hostname
-      weightedURLs = keepKPerHostname(weightedURLs, 2);
-      logDebug('Weighted URLs:', { count: weightedURLs.length });
+        // Phase 2: Ranking (emitted exactly once when we first have ranked docs)
+        if (weightedURLs.length > 0) {
+          context.actionTracker.trackPhase(2, {
+            rankedDocuments: weightedURLs.map((u, i) => ({
+              id: `doc-${i}`,
+              title: u.title,
+              relevanceScore: u.finalScore,
+              url: u.url
+            })),
+            replacementReasoning
+          });
+          const rankedSimDocs = weightedURLs.map((u, i) => convertToSimulationDocument(u, i));
+          context.actionTracker.trackPhase(2, {
+            rankedDocuments: rankedSimDocs,
+            replacementReasoning
+          });
+
+          // When all documents exceed 20% relevance threshold, immediately proceed to Evidence Extraction
+          const JINA_RERANK_FACTOR = 0.8;
+          const allAboveThreshold = weightedURLs.every((u) => {
+            const rel = u.jinaRelevanceScore ?? (u.jinaRerankBoost != null ? u.jinaRerankBoost / JINA_RERANK_FACTOR : NaN);
+            return typeof rel === 'number' && !Number.isNaN(rel) && rel >= RANKING_LOW_SCORE_THRESHOLD;
+          });
+          if (allAboveThreshold && weightedURLs.length > 0) {
+            context.actionTracker.trackPhase(3, {
+              documents: rankedSimDocs,
+              extractedFindings: []
+            });
+
+            // Short-circuit: batch-read unvisited URLs and restrict to answer-only to terminate the loop
+            const urlsToRead = [...new Set(
+              weightedURLs.map(r => r.url).filter((u): u is string => !!u && !visitedURLs.includes(u))
+            )].slice(0, MAX_URLS_PER_STEP);
+            if (urlsToRead.length > 0) {
+              const { urlResults, success } = await processURLs(
+                urlsToRead,
+                context,
+                allKnowledge,
+                allURLs,
+                visitedURLs,
+                badURLs,
+                imageObjects,
+                SchemaGen,
+                currentQuestion,
+                allWebContents,
+                withImages
+              );
+              diaryContext.push(success
+                ? `At step ${step}, all ranked documents met the relevance threshold. You proceeded directly to evidence extraction and read the following URLs:\n${urlResults.map(r => r?.url).join('\n')}\nYou found useful information and added it to your knowledge.`
+                : `At step ${step}, all ranked documents met the relevance threshold. You proceeded directly to evidence extraction but encountered issues reading some URLs. Answer based on available context.`
+              );
+            }
+            logInfo('All documents exceed 20% threshold - proceeding directly to Evidence Extraction', { urlCount: weightedURLs.length });
+            allowSearch = false;
+            allowReflect = false;
+            allowRead = false;
+            allowAnswer = true;
+          }
+        }
+      }
     }
     allowRead = allowRead && (weightedURLs.length > 0);
 
-    allowSearch = allowSearch && (weightedURLs.length < 50);  // disable search when too many urls already
+    // Disable search once retrieval has run (pipeline lock: no re-entry to retrieval)
+    allowSearch = allowSearch && !retrievalCompletedForRun && (Object.keys(allURLs).length < ARTICLES_SCANNED_LIMIT);
+
 
     // generate prompt for this step
     const { system, urlList } = getPrompt(
@@ -583,18 +707,31 @@ export async function getResponse(question?: string,
     );
     schema = SchemaGen.getAgentSchema(allowReflect, allowRead, allowAnswer, allowSearch, allowCoding, currentQuestion)
     msgWithKnowledge = composeMsgs(messages, allKnowledge, currentQuestion, currentQuestion === question ? finalAnswerPIP : undefined);
-    const result = await generator.generateObject({
-      model: 'agent',
-      schema,
-      system,
-      messages: msgWithKnowledge,
-      numRetries: 2,
-    });
-    thisStep = {
-      action: result.object.action,
-      think: result.object.think,
-      ...result.object[result.object.action]
-    } as StepAction;
+    try {
+      const result = await generator.generateObject({
+        model: 'agent',
+        schema,
+        system,
+        messages: msgWithKnowledge,
+        numRetries: 2,
+      });
+      thisStep = {
+        action: result.object.action,
+        think: result.object.think,
+        ...result.object[result.object.action]
+      } as StepAction;
+    } catch (stepError) {
+      logWarning('Agent step schema generation failed (e.g. malformed JSON); using answer fallback', {
+        error: stepError instanceof Error ? stepError.message : String(stepError),
+      });
+      thisStep = {
+        action: 'answer',
+        think: '',
+        answer: '',
+        references: [],
+        isFinal: false,
+      } as AnswerAction;
+    }
     // print allowed and chose action
     const actionsStr = [allowSearch, allowRead, allowAnswer, allowReflect, allowCoding].map((a, i) => a ? ['search', 'read', 'answer', 'reflect'][i] : null).filter(a => a).join(', ');
     logDebug(`Step decision: ${thisStep.action} <- [${actionsStr}]`, { thisStep, currentQuestion });
@@ -645,6 +782,27 @@ export async function getResponse(question?: string,
         ...thisStep,
       });
 
+      // Phase 3: Extraction (findings from this step) + dynamic evidence scoring
+      if (thisStep.answer) {
+        const findings = extractKeyFindingsFromMarkdown(thisStep.answer);
+        let currentDocs = weightedURLs.map((u, i) => convertToSimulationDocument(u, i));
+        currentDocs = await scoreEvidenceDocuments(currentQuestion, currentDocs, context);
+        // Write model scores back onto snippets so buildUnifiedPayload / convertToSimulationDocument use them
+        currentDocs.forEach((doc, i) => {
+          const u = weightedURLs[i] as BoostedSearchSnippet;
+          if (u) {
+            u.modelRelevanceScore = doc.relevanceScore;
+            if (doc.confidenceScore !== undefined) u.modelConfidenceScore = doc.confidenceScore;
+            if (doc.importanceWeight !== undefined) u.modelImportanceWeight = doc.importanceWeight;
+            if (doc.relevanceRationale !== undefined) u.modelRelevanceRationale = doc.relevanceRationale;
+          }
+        });
+        context.actionTracker.trackPhase(3, {
+          documents: currentDocs,
+          extractedFindings: findings
+        });
+      }
+
       logDebug('Current question evaluation:', {
         question: currentQuestion,
         metrics: evaluationMetrics[currentQuestion]
@@ -676,11 +834,40 @@ ${currentQuestion}
 Your answer: 
 ${thisStep.answer}
 
+Answer: 
+${thisStep.answer}
+
 The evaluator thinks your answer is good because: 
 ${evaluation.think}
 
 Your journey ends here. You have successfully answered the original question. Congratulations! 🎉
 `);
+          // Phase 4: Synthesis (Final Answer)
+          const answerText = ((thisStep as AnswerAction).mdAnswer ?? thisStep.answer ?? '').trim();
+          if (!answerText) {
+            logWarning('Synthesis step (eval pass): answer is empty; will use evidence-based fallback if available', { step: totalStep });
+          }
+          const findings = extractKeyFindingsFromMarkdown(thisStep.answer || (thisStep as AnswerAction).mdAnswer || '');
+          const currentDocs = weightedURLs.map((u, i) => convertToSimulationDocument(u, i));
+          const { summary } = getSummaryFromEvidence({
+            answerText: (thisStep as AnswerAction).mdAnswer ?? thisStep.answer ?? '',
+            keyFindings: findings,
+            documents: currentDocs,
+          });
+          let limitations: string | undefined;
+          const limMatch = (thisStep.answer || (thisStep as AnswerAction).mdAnswer || '').match(/(?:limitations?|considerations?)\s*[:\-]\s*([^\n]+(?:\n(?!\n)[^\n]+)*)/i);
+          if (limMatch) limitations = limMatch[1].trim();
+
+          const synthesis: SynthesisPayload = {
+            summary,
+            confidence: evaluation.pass ? 90 : 70,
+            evidenceLevel: 'Based on cited web and literature sources',
+            keyFindings: findings.length > 0 ? findings : [],
+            limitations,
+          };
+          logDebug('Emitting Phase 4 (synthesis) after evaluation pass', { summaryLength: synthesis.summary.length });
+          context.actionTracker.trackPhase(4, synthesis);
+
           thisStep.isFinal = true;
           break
         } else {
@@ -802,6 +989,15 @@ But then you realized you have asked them before. You decided to to think out of
       }
       allowReflect = false;
     } else if (thisStep.action === 'search' && thisStep.searchRequests) {
+      // Pipeline lock: do not re-run retrieval once it has completed for this run
+      if (retrievalCompletedForRun) {
+        logDebug('Retrieval already completed for this run; skipping search action');
+        diaryContext.push(`
+At step ${step}, you considered **search** again but retrieval has already been done for this query.
+You have a fixed set of documents; proceed to **visit** relevant URLs or **answer** based on the evidence.`);
+        updateContext({ totalStep, question: currentQuestion, ...thisStep, result: 'Retrieval already completed; use visit or answer.' });
+        allowSearch = false;
+      } else {
       // dedup search requests
       thisStep.searchRequests = chooseK((await dedupQueries(thisStep.searchRequests, [], context.tokenTracker)).unique_queries, MAX_QUERIES_PER_STEP);
 
@@ -856,7 +1052,7 @@ But then you realized you have asked them before. You decided to to think out of
 
           // aggregate urls
           visitedURLs.push(...subproblemResponses.map(r => r.readURLs).flat());
-          weightedURLs = subproblemResponses.map(r => r.allURLs.map(url => ({ url, title: '' } as BoostedSearchSnippet))).flat();
+          weightedURLs = subproblemResponses.map(r => r.allURLs.map(snippet => ({ ...snippet, freqBoost: 0, hostnameBoost: 0, pathBoost: 0, jinaRerankBoost: 0, finalScore: 0 } as BoostedSearchSnippet))).flat();
 
           // break the loop, jump directly final boxing
           break;
@@ -906,7 +1102,7 @@ You found quite some information and add them to your URL list and **visit** the
             totalStep,
             question: currentQuestion,
             ...thisStep,
-            result: result
+            result: newKnowledge
           });
         }
       }
@@ -924,10 +1120,16 @@ You decided to think out of the box or cut from a completely different angle.
           result: 'You have tried all possible queries and found no new information. You must think out of the box or different angle!!!'
         });
       }
+      // Pipeline lock: cache retrieval result so ranking and later stages use only this set
+      retrievalCompletedForRun = true;
+      retrievalCache = { ...allURLs };
+      // Next iteration will run ranking once from retrievalCache and set rankingCompletedForRun = true
+      rankingCompletedForRun = false;
       allowSearch = false;
 
       // we should disable answer immediately after search to prevent early use of the snippets
       allowAnswer = false;
+      }
     } else if (thisStep.action === 'visit' && thisStep.URLTargets?.length && urlList?.length) {
       // normalize URLs
       thisStep.URLTargets = (thisStep.URLTargets as number[])
@@ -1133,6 +1335,36 @@ But unfortunately, you failed to solve the issue. You need to think out of the b
     }
   }
 
+  // Always emit Phase 4 (synthesis) with the final answer if not already emitted (e.g. beast mode, trivial, aggregated)
+  if (!context.actionTracker.hasCompletedPhase(4)) {
+    const answerText = (answerStep.mdAnswer ?? answerStep.answer ?? '').trim();
+    if (!answerText) {
+      logWarning('Synthesis step: final answer is empty; will use evidence-based fallback if available', {
+        hasMdAnswer: !!answerStep.mdAnswer,
+        hasAnswer: !!answerStep.answer,
+      });
+    }
+    const findings = extractKeyFindingsFromMarkdown(answerStep.answer || answerStep.mdAnswer || '');
+    const currentDocs = weightedURLs.map((u, i) => convertToSimulationDocument(u, i));
+    const { summary, usedFallback } = getSummaryFromEvidence({
+      answerText: answerStep.mdAnswer ?? answerStep.answer ?? '',
+      keyFindings: findings,
+      documents: currentDocs,
+    });
+    let limitations: string | undefined;
+    const limMatch = (answerStep.answer || answerStep.mdAnswer || '').match(/(?:limitations?|considerations?)\s*[:\-]\s*([^\n]+(?:\n(?!\n)[^\n]+)*)/i);
+    if (limMatch) limitations = limMatch[1].trim();
+    const synthesis: SynthesisPayload = {
+      summary,
+      confidence: (answerStep as AnswerAction).isFinal ? 90 : 70,
+      evidenceLevel: 'Based on cited web and literature sources',
+      keyFindings: findings.length > 0 ? findings : [],
+      limitations,
+    };
+    logDebug('Emitting Phase 4 (synthesis) before return', { summaryLength: synthesis.summary.length, keyFindingsCount: synthesis.keyFindings.length, usedFallback });
+    context.actionTracker.trackPhase(4, synthesis);
+  }
+
   // max return 300 urls
   const returnedURLs = weightedURLs.slice(0, numReturnedURLs).filter(r => r?.url).map(r => r.url);
   return {
@@ -1140,7 +1372,7 @@ But unfortunately, you failed to solve the issue. You need to think out of the b
     context,
     visitedURLs: returnedURLs, // deprecated
     readURLs: visitedURLs.filter(url => !badURLs.includes(url)),
-    allURLs: weightedURLs.map(r => r.url),
+    allURLs: weightedURLs,
     imageReferences: withImages ? (thisStep as AnswerAction).imageReferences : undefined,
   };
 }

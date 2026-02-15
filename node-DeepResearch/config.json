@@ -51,6 +51,10 @@
         "errorAnalyzer": {
           "maxTokens": 4000
         },
+        "evidenceScorer": {
+          "temperature": 0.2,
+          "maxTokens": 4000
+        },
         "queryRewriter": {
           "temperature": 0.1,
           "maxTokens": 4000
@@ -90,6 +94,10 @@
         "researchPlanner": {},
         "evaluator": {},
         "errorAnalyzer": {},
+        "evidenceScorer": {
+          "temperature": 0.2,
+          "maxTokens": 4000
+        },
         "queryRewriter": {
           "temperature": 0.1
         },
@@ -125,6 +133,10 @@
           "maxTokens": 1000
         },
         "errorAnalyzer": {
+          "maxTokens": 4000
+        },
+        "evidenceScorer": {
+          "temperature": 0.2,
           "maxTokens": 4000
         },
         "queryRewriter": {

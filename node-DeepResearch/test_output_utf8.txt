@@ -1,0 +1,475 @@
+﻿  console.log
+    {"severity":"INFO","message":"Loaded .env file successfully","component":"deepsearch","timestamp":"2026-02-15T12:40:24.290Z","path":"C:\\deepresearch\\node-DeepResearch\\.env"}
+
+      at logInfo (src/logging.ts:57:11)
+
+  console.log
+    {"severity":"INFO","message":"LLM Provider resolution","component":"deepsearch","timestamp":"2026-02-15T12:40:24.339Z","envVar":"openai","configFile":"gemini","resolved":"openai","ollamaModel":"gemma3:27b-cloud"}
+
+      at logInfo (src/logging.ts:57:11)
+
+  console.log
+    {"severity":"INFO","message":"Configuration Summary:","component":"deepsearch","timestamp":"2026-02-15T12:40:24.342Z","summary":{"provider":{"name":"openai","isSimulation":false,"model":"gpt-4o-mini","baseUrl":""},"search":{"provider":"jina"},"tools":{"coder":{"model":"gpt-4o-mini","temperature":0.7,"maxTokens":8000},"researchPlanner":{"model":"gpt-4o-mini","temperature":0,"maxTokens":8000},"evaluator":{"model":"gpt-4o-mini","temperature":0,"maxTokens":8000},"errorAnalyzer":{"model":"gpt-4o-mini","temperature":0,"maxTokens":8000},"queryRewriter":{"model":"gpt-4o-mini","temperature":0.1,"maxTokens":8000},"serpCluster":{"model":"gpt-4o-mini","temperature":0,"maxTokens":8000},"agent":{"model":"gpt-4o-mini","temperature":0.7,"maxTokens":8000},"agentBeastMode":{"model":"gpt-4o-mini","temperature":0.7,"maxTokens":8000},"fallback":{"model":"gpt-4o-mini","temperature":0,"maxTokens":8000},"finalizer":{"model":"gpt-4o-mini","temperature":0,"maxTokens":8000},"reducer":{"model":"gpt-4o-mini","temperature":0,"maxTokens":16000}},"defaults":{"stepSleep":1}}}
+
+      at logInfo (src/logging.ts:57:11)
+
+  console.error
+    {"severity":"ERROR","message":"Unauthorized request","component":"deepsearch","timestamp":"2026-02-15T12:40:26.200Z"}
+
+    [0m [90m 59 |[39m
+     [90m 60 |[39m [36mexport[39m [36mfunction[39m logError(message[33m:[39m string[33m,[39m context[33m:[39m [33mRecord[39m[33m<[39m[33mstring[39m[33m,[39m any[33m>[39m [33m=[39m {}) {
+    [31m[1m>[22m[39m[90m 61 |[39m   console[33m.[39merror([33mJSON[39m[33m.[39mstringify(createLogEntry([32m'ERROR'[39m[33m,[39m message[33m,[39m context)))[33m;[39m
+     [90m    |[39m           [31m[1m^[22m[39m
+     [90m 62 |[39m }
+     [90m 63 |[39m
+     [90m 64 |[39m [36mexport[39m [36mfunction[39m logDebug(message[33m:[39m string[33m,[39m context[33m:[39m [33mRecord[39m[33m<[39m[33mstring[39m[33m,[39m any[33m>[39m [33m=[39m {}) {[0m
+
+      at logError (src/logging.ts:61:11)
+      at src/app.ts:367:15
+      at Layer.handle [as handle_request] (node_modules/express/lib/router/layer.js:95:5)
+      at trim_prefix (node_modules/express/lib/router/index.js:328:13)
+      at node_modules/express/lib/router/index.js:286:9
+      at router.process_params (node_modules/express/lib/router/index.js:346:12)
+      at next (node_modules/express/lib/router/index.js:280:10)
+      at node_modules/body-parser/lib/read.js:137:5
+      at invokeCallback (node_modules/raw-body/index.js:238:16)
+      at done (node_modules/raw-body/index.js:227:7)
+      at IncomingMessage.onEnd (node_modules/raw-body/index.js:287:7)
+
+  console.log
+    {"severity":"INFO","message":"Loaded .env file successfully","component":"deepsearch","timestamp":"2026-02-15T12:40:26.847Z","path":"C:\\deepresearch\\node-DeepResearch\\.env"}
+
+      at logInfo (src/logging.ts:57:11)
+
+  console.log
+    {"severity":"INFO","message":"LLM Provider resolution","component":"deepsearch","timestamp":"2026-02-15T12:40:26.850Z","envVar":"openai","configFile":"gemini","resolved":"openai","ollamaModel":"gemma3:27b-cloud"}
+
+      at logInfo (src/logging.ts:57:11)
+
+  console.log
+    {"severity":"INFO","message":"Configuration Summary:","component":"deepsearch","timestamp":"2026-02-15T12:40:26.852Z","summary":{"provider":{"name":"openai","isSimulation":false,"model":"gpt-4o-mini","baseUrl":""},"search":{"provider":"jina"},"tools":{"coder":{"model":"gpt-4o-mini","temperature":0.7,"maxTokens":8000},"researchPlanner":{"model":"gpt-4o-mini","temperature":0,"maxTokens":8000},"evaluator":{"model":"gpt-4o-mini","temperature":0,"maxTokens":8000},"errorAnalyzer":{"model":"gpt-4o-mini","temperature":0,"maxTokens":8000},"queryRewriter":{"model":"gpt-4o-mini","temperature":0.1,"maxTokens":8000},"serpCluster":{"model":"gpt-4o-mini","temperature":0,"maxTokens":8000},"agent":{"model":"gpt-4o-mini","temperature":0.7,"maxTokens":8000},"agentBeastMode":{"model":"gpt-4o-mini","temperature":0.7,"maxTokens":8000},"fallback":{"model":"gpt-4o-mini","temperature":0,"maxTokens":8000},"finalizer":{"model":"gpt-4o-mini","temperature":0,"maxTokens":8000},"reducer":{"model":"gpt-4o-mini","temperature":0,"maxTokens":16000}},"defaults":{"stepSleep":1}}}
+
+      at logInfo (src/logging.ts:57:11)
+
+  console.log
+    {"severity":"INFO","message":"Loaded .env file successfully","component":"deepsearch","timestamp":"2026-02-15T12:40:27.413Z","path":"C:\\deepresearch\\node-DeepResearch\\.env"}
+
+      at logInfo (src/logging.ts:57:11)
+
+  console.log
+    {"severity":"INFO","message":"LLM Provider resolution","component":"deepsearch","timestamp":"2026-02-15T12:40:27.416Z","envVar":"openai","configFile":"gemini","resolved":"openai","ollamaModel":"gemma3:27b-cloud"}
+
+      at logInfo (src/logging.ts:57:11)
+
+  console.log
+    {"severity":"INFO","message":"Configuration Summary:","component":"deepsearch","timestamp":"2026-02-15T12:40:27.419Z","summary":{"provider":{"name":"openai","isSimulation":false,"model":"gpt-4o-mini","baseUrl":""},"search":{"provider":"jina"},"tools":{"coder":{"model":"gpt-4o-mini","temperature":0.7,"maxTokens":8000},"researchPlanner":{"model":"gpt-4o-mini","temperature":0,"maxTokens":8000},"evaluator":{"model":"gpt-4o-mini","temperature":0,"maxTokens":8000},"errorAnalyzer":{"model":"gpt-4o-mini","temperature":0,"maxTokens":8000},"queryRewriter":{"model":"gpt-4o-mini","temperature":0.1,"maxTokens":8000},"serpCluster":{"model":"gpt-4o-mini","temperature":0,"maxTokens":8000},"agent":{"model":"gpt-4o-mini","temperature":0.7,"maxTokens":8000},"agentBeastMode":{"model":"gpt-4o-mini","temperature":0.7,"maxTokens":8000},"fallback":{"model":"gpt-4o-mini","temperature":0,"maxTokens":8000},"finalizer":{"model":"gpt-4o-mini","temperature":0,"maxTokens":8000},"reducer":{"model":"gpt-4o-mini","temperature":0,"maxTokens":16000}},"defaults":{"stepSleep":1}}}
+
+      at logInfo (src/logging.ts:57:11)
+
+  console.log
+    {"severity":"INFO","message":"[chat/completions] Start:","component":"deepsearch","timestamp":"2026-02-15T12:40:27.845Z","model":"test-model","messageCount":1,"hasAuth":false,"requestId":"1771159227845","clientIp":"::ffff:127.0.0.1","logging.googleapis.com/requestId":"1771159227845"}
+
+      at logInfo (src/logging.ts:57:11)
+
+  console.log
+    {"severity":"DEBUG","message":"Input messages","component":"deepsearch","timestamp":"2026-02-15T12:40:27.847Z","messages":[{"role":"user","content":"test"}]}
+
+      at logDebug (src/logging.ts:65:11)
+
+  console.warn
+    {"severity":"WARNING","message":"evaluator failed on object generation -> manual parsing failed -> trying fallback with distilled schema","component":"deepsearch","timestamp":"2026-02-15T12:40:28.440Z"}
+
+    [0m [90m 67 |[39m
+     [90m 68 |[39m [36mexport[39m [36mfunction[39m logWarning(message[33m:[39m string[33m,[39m context[33m:[39m [33mRecord[39m[33m<[39m[33mstring[39m[33m,[39m any[33m>[39m [33m=[39m {}) {
+    [31m[1m>[22m[39m[90m 69 |[39m   console[33m.[39mwarn([33mJSON[39m[33m.[39mstringify(createLogEntry([32m'WARNING'[39m[33m,[39m message[33m,[39m context)))[33m;[39m
+     [90m    |[39m           [31m[1m^[22m[39m
+     [90m 70 |[39m }
+     [90m 71 |[39m[0m
+
+      at logWarning (src/logging.ts:69:11)
+      at ObjectGeneratorSafe.generateObject (src/utils/safe-generator.ts:252:21)
+      at Schemas.setLanguage (src/utils/schemas.ts:113:20)
+      at getResponse (src/agent.ts:494:3)
+      at src/app.ts:693:9
+
+  console.log
+    {"severity":"DEBUG","message":"Prompt: ","component":"deepsearch","timestamp":"2026-02-15T12:40:28.448Z"}
+
+      at logDebug (src/logging.ts:65:11)
+
+  console.error
+    {"severity":"ERROR","message":"All recovery mechanisms failed","component":"deepsearch","timestamp":"2026-02-15T12:40:28.854Z"}
+
+    [0m [90m 59 |[39m
+     [90m 60 |[39m [36mexport[39m [36mfunction[39m logError(message[33m:[39m string[33m,[39m context[33m:[39m [33mRecord[39m[33m<[39m[33mstring[39m[33m,[39m any[33m>[39m [33m=[39m {}) {
+    [31m[1m>[22m[39m[90m 61 |[39m   console[33m.[39merror([33mJSON[39m[33m.[39mstringify(createLogEntry([32m'ERROR'[39m[33m,[39m message[33m,[39m context)))[33m;[39m
+     [90m    |[39m           [31m[1m^[22m[39m
+     [90m 62 |[39m }
+     [90m 63 |[39m
+     [90m 64 |[39m [36mexport[39m [36mfunction[39m logDebug(message[33m:[39m string[33m,[39m context[33m:[39m [33mRecord[39m[33m<[39m[33mstring[39m[33m,[39m any[33m>[39m [33m=[39m {}) {[0m
+
+      at logError (src/logging.ts:61:11)
+      at ObjectGeneratorSafe.generateObject (src/utils/safe-generator.ts:308:23)
+      at Schemas.setLanguage (src/utils/schemas.ts:113:20)
+      at getResponse (src/agent.ts:494:3)
+      at src/app.ts:693:9
+
+  console.error
+    {"severity":"ERROR","message":"[chat/completions] Error:","component":"deepsearch","timestamp":"2026-02-15T12:40:28.857Z","error":"Incorrect API key provided: test-key. You can find your API key at https://platform.openai.com/account/api-keys.","stack":"AI_APICallError: Incorrect API key provided: test-key. You can find your API key at https://platform.openai.com/account/api-keys.\n    at C:\\deepresearch\\node-DeepResearch\\node_modules\\@ai-sdk\\provider-utils\\src\\response-handler.ts:59:16\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at postToApi (C:\\deepresearch\\node-DeepResearch\\node_modules\\@ai-sdk\\provider-utils\\src\\post-to-api.ts:81:28)\n    at OpenAIChatLanguageModel.doGenerate (C:\\deepresearch\\node-DeepResearch\\node_modules\\@ai-sdk\\openai\\src\\openai-chat-language-model.ts:367:50)\n    at fn (C:\\deepresearch\\node-DeepResearch\\node_modules\\ai\\core\\generate-object\\generate-object.ts:609:32)\n    at C:\\deepresearch\\node-DeepResearch\\node_modules\\ai\\core\\telemetry\\record-span.ts:18:22\n    at _retryWithExponentialBackoff (C:\\deepresearch\\node-DeepResearch\\node_modules\\ai\\util\\retry-with-exponential-backoff.ts:36:12)\n    at fn (C:\\deepresearch\\node-DeepResearch\\node_modules\\ai\\core\\generate-object\\generate-object.ts:577:34)\n    at C:\\deepresearch\\node-DeepResearch\\node_modules\\ai\\core\\telemetry\\record-span.ts:18:22\n    at ObjectGeneratorSafe.generateObject (C:\\deepresearch\\node-DeepResearch\\src\\utils\\safe-generator.ts:182:22)\n    at Schemas.setLanguage (C:\\deepresearch\\node-DeepResearch\\src\\utils\\schemas.ts:113:20)\n    at getResponse (C:\\deepresearch\\node-DeepResearch\\src\\agent.ts:494:3)\n    at C:\\deepresearch\\node-DeepResearch\\src\\app.ts:693:9"}
+
+    [0m [90m 59 |[39m
+     [90m 60 |[39m [36mexport[39m [36mfunction[39m logError(message[33m:[39m string[33m,[39m context[33m:[39m [33mRecord[39m[33m<[39m[33mstring[39m[33m,[39m any[33m>[39m [33m=[39m {}) {
+    [31m[1m>[22m[39m[90m 61 |[39m   console[33m.[39merror([33mJSON[39m[33m.[39mstringify(createLogEntry([32m'ERROR'[39m[33m,[39m message[33m,[39m context)))[33m;[39m
+     [90m    |[39m           [31m[1m^[22m[39m
+     [90m 62 |[39m }
+     [90m 63 |[39m
+     [90m 64 |[39m [36mexport[39m [36mfunction[39m logDebug(message[33m:[39m string[33m,[39m context[33m:[39m [33mRecord[39m[33m<[39m[33mstring[39m[33m,[39m any[33m>[39m [33m=[39m {}) {[0m
+
+      at logError (src/logging.ts:61:11)
+      at src/app.ts:862:13
+
+  console.log
+    {"severity":"INFO","message":"Loaded .env file successfully","component":"deepsearch","timestamp":"2026-02-15T12:40:29.564Z","path":"C:\\deepresearch\\node-DeepResearch\\.env"}
+
+      at logInfo (src/logging.ts:57:11)
+
+  console.log
+    {"severity":"INFO","message":"LLM Provider resolution","component":"deepsearch","timestamp":"2026-02-15T12:40:29.569Z","envVar":"openai","configFile":"gemini","resolved":"openai","ollamaModel":"gemma3:27b-cloud"}
+
+      at logInfo (src/logging.ts:57:11)
+
+  console.log
+    {"severity":"INFO","message":"Configuration Summary:","component":"deepsearch","timestamp":"2026-02-15T12:40:29.572Z","summary":{"provider":{"name":"openai","isSimulation":false,"model":"gpt-4o-mini","baseUrl":""},"search":{"provider":"jina"},"tools":{"coder":{"model":"gpt-4o-mini","temperature":0.7,"maxTokens":8000},"researchPlanner":{"model":"gpt-4o-mini","temperature":0,"maxTokens":8000},"evaluator":{"model":"gpt-4o-mini","temperature":0,"maxTokens":8000},"errorAnalyzer":{"model":"gpt-4o-mini","temperature":0,"maxTokens":8000},"queryRewriter":{"model":"gpt-4o-mini","temperature":0.1,"maxTokens":8000},"serpCluster":{"model":"gpt-4o-mini","temperature":0,"maxTokens":8000},"agent":{"model":"gpt-4o-mini","temperature":0.7,"maxTokens":8000},"agentBeastMode":{"model":"gpt-4o-mini","temperature":0.7,"maxTokens":8000},"fallback":{"model":"gpt-4o-mini","temperature":0,"maxTokens":8000},"finalizer":{"model":"gpt-4o-mini","temperature":0,"maxTokens":8000},"reducer":{"model":"gpt-4o-mini","temperature":0,"maxTokens":16000}},"defaults":{"stepSleep":1}}}
+
+      at logInfo (src/logging.ts:57:11)
+
+  console.log
+    {"severity":"INFO","message":"[chat/completions] Start:","component":"deepsearch","timestamp":"2026-02-15T12:40:29.994Z","model":"test-model","messageCount":1,"hasAuth":true,"requestId":"1771159229994","clientIp":"::ffff:127.0.0.1","logging.googleapis.com/requestId":"1771159229994"}
+
+      at logInfo (src/logging.ts:57:11)
+
+  console.error
+    {"severity":"ERROR","message":"Last message must be from user","component":"deepsearch","timestamp":"2026-02-15T12:40:29.995Z","messages":[{"role":"developer","content":"test"}]}
+
+    [0m [90m 59 |[39m
+     [90m 60 |[39m [36mexport[39m [36mfunction[39m logError(message[33m:[39m string[33m,[39m context[33m:[39m [33mRecord[39m[33m<[39m[33mstring[39m[33m,[39m any[33m>[39m [33m=[39m {}) {
+    [31m[1m>[22m[39m[90m 61 |[39m   console[33m.[39merror([33mJSON[39m[33m.[39mstringify(createLogEntry([32m'ERROR'[39m[33m,[39m message[33m,[39m context)))[33m;[39m
+     [90m    |[39m           [31m[1m^[22m[39m
+     [90m 62 |[39m }
+     [90m 63 |[39m
+     [90m 64 |[39m [36mexport[39m [36mfunction[39m logDebug(message[33m:[39m string[33m,[39m context[33m:[39m [33mRecord[39m[33m<[39m[33mstring[39m[33m,[39m any[33m>[39m [33m=[39m {}) {[0m
+
+      at logError (src/logging.ts:61:11)
+      at src/app.ts:526:13
+      at Layer.handle [as handle_request] (node_modules/express/lib/router/layer.js:95:5)
+      at next (node_modules/express/lib/router/route.js:149:13)
+      at middleware (node_modules/express-validator/lib/middlewares/check.js:16:13)
+
+  console.log
+    {"severity":"INFO","message":"Loaded .env file successfully","component":"deepsearch","timestamp":"2026-02-15T12:40:30.607Z","path":"C:\\deepresearch\\node-DeepResearch\\.env"}
+
+      at logInfo (src/logging.ts:57:11)
+
+  console.log
+    {"severity":"INFO","message":"LLM Provider resolution","component":"deepsearch","timestamp":"2026-02-15T12:40:30.610Z","envVar":"openai","configFile":"gemini","resolved":"openai","ollamaModel":"gemma3:27b-cloud"}
+
+      at logInfo (src/logging.ts:57:11)
+
+  console.log
+    {"severity":"INFO","message":"Configuration Summary:","component":"deepsearch","timestamp":"2026-02-15T12:40:30.611Z","summary":{"provider":{"name":"openai","isSimulation":false,"model":"gpt-4o-mini","baseUrl":""},"search":{"provider":"jina"},"tools":{"coder":{"model":"gpt-4o-mini","temperature":0.7,"maxTokens":8000},"researchPlanner":{"model":"gpt-4o-mini","temperature":0,"maxTokens":8000},"evaluator":{"model":"gpt-4o-mini","temperature":0,"maxTokens":8000},"errorAnalyzer":{"model":"gpt-4o-mini","temperature":0,"maxTokens":8000},"queryRewriter":{"model":"gpt-4o-mini","temperature":0.1,"maxTokens":8000},"serpCluster":{"model":"gpt-4o-mini","temperature":0,"maxTokens":8000},"agent":{"model":"gpt-4o-mini","temperature":0.7,"maxTokens":8000},"agentBeastMode":{"model":"gpt-4o-mini","temperature":0.7,"maxTokens":8000},"fallback":{"model":"gpt-4o-mini","temperature":0,"maxTokens":8000},"finalizer":{"model":"gpt-4o-mini","temperature":0,"maxTokens":8000},"reducer":{"model":"gpt-4o-mini","temperature":0,"maxTokens":16000}},"defaults":{"stepSleep":1}}}
+
+      at logInfo (src/logging.ts:57:11)
+
+  console.log
+    {"severity":"INFO","message":"[chat/completions] Start:","component":"deepsearch","timestamp":"2026-02-15T12:40:30.965Z","model":"test-model","messageCount":1,"hasAuth":true,"requestId":"1771159230965","clientIp":"::ffff:127.0.0.1","logging.googleapis.com/requestId":"1771159230965"}
+
+      at logInfo (src/logging.ts:57:11)
+
+  console.log
+    {"severity":"DEBUG","message":"Input messages","component":"deepsearch","timestamp":"2026-02-15T12:40:30.966Z","messages":[{"role":"user","content":"test"}]}
+
+      at logDebug (src/logging.ts:65:11)
+
+  console.warn
+    {"severity":"WARNING","message":"evaluator failed on object generation -> manual parsing failed -> trying fallback with distilled schema","component":"deepsearch","timestamp":"2026-02-15T12:40:31.239Z"}
+
+    [0m [90m 67 |[39m
+     [90m 68 |[39m [36mexport[39m [36mfunction[39m logWarning(message[33m:[39m string[33m,[39m context[33m:[39m [33mRecord[39m[33m<[39m[33mstring[39m[33m,[39m any[33m>[39m [33m=[39m {}) {
+    [31m[1m>[22m[39m[90m 69 |[39m   console[33m.[39mwarn([33mJSON[39m[33m.[39mstringify(createLogEntry([32m'WARNING'[39m[33m,[39m message[33m,[39m context)))[33m;[39m
+     [90m    |[39m           [31m[1m^[22m[39m
+     [90m 70 |[39m }
+     [90m 71 |[39m[0m
+
+      at logWarning (src/logging.ts:69:11)
+      at ObjectGeneratorSafe.generateObject (src/utils/safe-generator.ts:252:21)
+      at Schemas.setLanguage (src/utils/schemas.ts:113:20)
+      at getResponse (src/agent.ts:494:3)
+      at src/app.ts:693:9
+
+  console.log
+    {"severity":"DEBUG","message":"Prompt: ","component":"deepsearch","timestamp":"2026-02-15T12:40:31.241Z"}
+
+      at logDebug (src/logging.ts:65:11)
+
+  console.error
+    {"severity":"ERROR","message":"All recovery mechanisms failed","component":"deepsearch","timestamp":"2026-02-15T12:40:31.511Z"}
+
+    [0m [90m 59 |[39m
+     [90m 60 |[39m [36mexport[39m [36mfunction[39m logError(message[33m:[39m string[33m,[39m context[33m:[39m [33mRecord[39m[33m<[39m[33mstring[39m[33m,[39m any[33m>[39m [33m=[39m {}) {
+    [31m[1m>[22m[39m[90m 61 |[39m   console[33m.[39merror([33mJSON[39m[33m.[39mstringify(createLogEntry([32m'ERROR'[39m[33m,[39m message[33m,[39m context)))[33m;[39m
+     [90m    |[39m           [31m[1m^[22m[39m
+     [90m 62 |[39m }
+     [90m 63 |[39m
+     [90m 64 |[39m [36mexport[39m [36mfunction[39m logDebug(message[33m:[39m string[33m,[39m context[33m:[39m [33mRecord[39m[33m<[39m[33mstring[39m[33m,[39m any[33m>[39m [33m=[39m {}) {[0m
+
+      at logError (src/logging.ts:61:11)
+      at ObjectGeneratorSafe.generateObject (src/utils/safe-generator.ts:308:23)
+      at Schemas.setLanguage (src/utils/schemas.ts:113:20)
+      at getResponse (src/agent.ts:494:3)
+      at src/app.ts:693:9
+
+  console.error
+    {"severity":"ERROR","message":"[chat/completions] Error:","component":"deepsearch","timestamp":"2026-02-15T12:40:31.513Z","error":"Incorrect API key provided: test-key. You can find your API key at https://platform.openai.com/account/api-keys.","stack":"AI_APICallError: Incorrect API key provided: test-key. You can find your API key at https://platform.openai.com/account/api-keys.\n    at C:\\deepresearch\\node-DeepResearch\\node_modules\\@ai-sdk\\provider-utils\\src\\response-handler.ts:59:16\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at postToApi (C:\\deepresearch\\node-DeepResearch\\node_modules\\@ai-sdk\\provider-utils\\src\\post-to-api.ts:81:28)\n    at OpenAIChatLanguageModel.doGenerate (C:\\deepresearch\\node-DeepResearch\\node_modules\\@ai-sdk\\openai\\src\\openai-chat-language-model.ts:367:50)\n    at fn (C:\\deepresearch\\node-DeepResearch\\node_modules\\ai\\core\\generate-object\\generate-object.ts:609:32)\n    at C:\\deepresearch\\node-DeepResearch\\node_modules\\ai\\core\\telemetry\\record-span.ts:18:22\n    at _retryWithExponentialBackoff (C:\\deepresearch\\node-DeepResearch\\node_modules\\ai\\util\\retry-with-exponential-backoff.ts:36:12)\n    at fn (C:\\deepresearch\\node-DeepResearch\\node_modules\\ai\\core\\generate-object\\generate-object.ts:577:34)\n    at C:\\deepresearch\\node-DeepResearch\\node_modules\\ai\\core\\telemetry\\record-span.ts:18:22\n    at ObjectGeneratorSafe.generateObject (C:\\deepresearch\\node-DeepResearch\\src\\utils\\safe-generator.ts:182:22)\n    at Schemas.setLanguage (C:\\deepresearch\\node-DeepResearch\\src\\utils\\schemas.ts:113:20)\n    at getResponse (C:\\deepresearch\\node-DeepResearch\\src\\agent.ts:494:3)\n    at C:\\deepresearch\\node-DeepResearch\\src\\app.ts:693:9"}
+
+    [0m [90m 59 |[39m
+     [90m 60 |[39m [36mexport[39m [36mfunction[39m logError(message[33m:[39m string[33m,[39m context[33m:[39m [33mRecord[39m[33m<[39m[33mstring[39m[33m,[39m any[33m>[39m [33m=[39m {}) {
+    [31m[1m>[22m[39m[90m 61 |[39m   console[33m.[39merror([33mJSON[39m[33m.[39mstringify(createLogEntry([32m'ERROR'[39m[33m,[39m message[33m,[39m context)))[33m;[39m
+     [90m    |[39m           [31m[1m^[22m[39m
+     [90m 62 |[39m }
+     [90m 63 |[39m
+     [90m 64 |[39m [36mexport[39m [36mfunction[39m logDebug(message[33m:[39m string[33m,[39m context[33m:[39m [33mRecord[39m[33m<[39m[33mstring[39m[33m,[39m any[33m>[39m [33m=[39m {}) {[0m
+
+      at logError (src/logging.ts:61:11)
+      at src/app.ts:862:13
+
+  console.log
+    {"severity":"INFO","message":"Loaded .env file successfully","component":"deepsearch","timestamp":"2026-02-15T12:40:32.156Z","path":"C:\\deepresearch\\node-DeepResearch\\.env"}
+
+      at logInfo (src/logging.ts:57:11)
+
+  console.log
+    {"severity":"INFO","message":"LLM Provider resolution","component":"deepsearch","timestamp":"2026-02-15T12:40:32.158Z","envVar":"openai","configFile":"gemini","resolved":"openai","ollamaModel":"gemma3:27b-cloud"}
+
+      at logInfo (src/logging.ts:57:11)
+
+  console.log
+    {"severity":"INFO","message":"Configuration Summary:","component":"deepsearch","timestamp":"2026-02-15T12:40:32.160Z","summary":{"provider":{"name":"openai","isSimulation":false,"model":"gpt-4o-mini","baseUrl":""},"search":{"provider":"jina"},"tools":{"coder":{"model":"gpt-4o-mini","temperature":0.7,"maxTokens":8000},"researchPlanner":{"model":"gpt-4o-mini","temperature":0,"maxTokens":8000},"evaluator":{"model":"gpt-4o-mini","temperature":0,"maxTokens":8000},"errorAnalyzer":{"model":"gpt-4o-mini","temperature":0,"maxTokens":8000},"queryRewriter":{"model":"gpt-4o-mini","temperature":0.1,"maxTokens":8000},"serpCluster":{"model":"gpt-4o-mini","temperature":0,"maxTokens":8000},"agent":{"model":"gpt-4o-mini","temperature":0.7,"maxTokens":8000},"agentBeastMode":{"model":"gpt-4o-mini","temperature":0.7,"maxTokens":8000},"fallback":{"model":"gpt-4o-mini","temperature":0,"maxTokens":8000},"finalizer":{"model":"gpt-4o-mini","temperature":0,"maxTokens":8000},"reducer":{"model":"gpt-4o-mini","temperature":0,"maxTokens":16000}},"defaults":{"stepSleep":1}}}
+
+      at logInfo (src/logging.ts:57:11)
+
+  console.log
+    {"severity":"INFO","message":"[chat/completions] Start:","component":"deepsearch","timestamp":"2026-02-15T12:40:32.509Z","model":"test-model","stream":true,"messageCount":1,"hasAuth":true,"requestId":"1771159232509","clientIp":"::ffff:127.0.0.1","logging.googleapis.com/requestId":"1771159232509"}
+
+      at logInfo (src/logging.ts:57:11)
+
+  console.log
+    {"severity":"DEBUG","message":"Input messages","component":"deepsearch","timestamp":"2026-02-15T12:40:32.510Z","messages":[{"role":"user","content":"test"}]}
+
+      at logDebug (src/logging.ts:65:11)
+
+  console.warn
+    {"severity":"WARNING","message":"evaluator failed on object generation -> manual parsing failed -> trying fallback with distilled schema","component":"deepsearch","timestamp":"2026-02-15T12:40:32.786Z"}
+
+    [0m [90m 67 |[39m
+     [90m 68 |[39m [36mexport[39m [36mfunction[39m logWarning(message[33m:[39m string[33m,[39m context[33m:[39m [33mRecord[39m[33m<[39m[33mstring[39m[33m,[39m any[33m>[39m [33m=[39m {}) {
+    [31m[1m>[22m[39m[90m 69 |[39m   console[33m.[39mwarn([33mJSON[39m[33m.[39mstringify(createLogEntry([32m'WARNING'[39m[33m,[39m message[33m,[39m context)))[33m;[39m
+     [90m    |[39m           [31m[1m^[22m[39m
+     [90m 70 |[39m }
+     [90m 71 |[39m[0m
+
+      at logWarning (src/logging.ts:69:11)
+      at ObjectGeneratorSafe.generateObject (src/utils/safe-generator.ts:252:21)
+      at Schemas.setLanguage (src/utils/schemas.ts:113:20)
+      at getResponse (src/agent.ts:494:3)
+      at src/app.ts:693:9
+
+  console.log
+    {"severity":"DEBUG","message":"Prompt: ","component":"deepsearch","timestamp":"2026-02-15T12:40:32.787Z"}
+
+      at logDebug (src/logging.ts:65:11)
+
+  console.error
+    {"severity":"ERROR","message":"All recovery mechanisms failed","component":"deepsearch","timestamp":"2026-02-15T12:40:33.059Z"}
+
+    [0m [90m 59 |[39m
+     [90m 60 |[39m [36mexport[39m [36mfunction[39m logError(message[33m:[39m string[33m,[39m context[33m:[39m [33mRecord[39m[33m<[39m[33mstring[39m[33m,[39m any[33m>[39m [33m=[39m {}) {
+    [31m[1m>[22m[39m[90m 61 |[39m   console[33m.[39merror([33mJSON[39m[33m.[39mstringify(createLogEntry([32m'ERROR'[39m[33m,[39m message[33m,[39m context)))[33m;[39m
+     [90m    |[39m           [31m[1m^[22m[39m
+     [90m 62 |[39m }
+     [90m 63 |[39m
+     [90m 64 |[39m [36mexport[39m [36mfunction[39m logDebug(message[33m:[39m string[33m,[39m context[33m:[39m [33mRecord[39m[33m<[39m[33mstring[39m[33m,[39m any[33m>[39m [33m=[39m {}) {[0m
+
+      at logError (src/logging.ts:61:11)
+      at ObjectGeneratorSafe.generateObject (src/utils/safe-generator.ts:308:23)
+      at Schemas.setLanguage (src/utils/schemas.ts:113:20)
+      at getResponse (src/agent.ts:494:3)
+      at src/app.ts:693:9
+
+  console.error
+    {"severity":"ERROR","message":"[chat/completions] Error:","component":"deepsearch","timestamp":"2026-02-15T12:40:33.061Z","error":"Incorrect API key provided: test-key. You can find your API key at https://platform.openai.com/account/api-keys.","stack":"AI_APICallError: Incorrect API key provided: test-key. You can find your API key at https://platform.openai.com/account/api-keys.\n    at C:\\deepresearch\\node-DeepResearch\\node_modules\\@ai-sdk\\provider-utils\\src\\response-handler.ts:59:16\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at postToApi (C:\\deepresearch\\node-DeepResearch\\node_modules\\@ai-sdk\\provider-utils\\src\\post-to-api.ts:81:28)\n    at OpenAIChatLanguageModel.doGenerate (C:\\deepresearch\\node-DeepResearch\\node_modules\\@ai-sdk\\openai\\src\\openai-chat-language-model.ts:367:50)\n    at fn (C:\\deepresearch\\node-DeepResearch\\node_modules\\ai\\core\\generate-object\\generate-object.ts:609:32)\n    at C:\\deepresearch\\node-DeepResearch\\node_modules\\ai\\core\\telemetry\\record-span.ts:18:22\n    at _retryWithExponentialBackoff (C:\\deepresearch\\node-DeepResearch\\node_modules\\ai\\util\\retry-with-exponential-backoff.ts:36:12)\n    at fn (C:\\deepresearch\\node-DeepResearch\\node_modules\\ai\\core\\generate-object\\generate-object.ts:577:34)\n    at C:\\deepresearch\\node-DeepResearch\\node_modules\\ai\\core\\telemetry\\record-span.ts:18:22\n    at ObjectGeneratorSafe.generateObject (C:\\deepresearch\\node-DeepResearch\\src\\utils\\safe-generator.ts:182:22)\n    at Schemas.setLanguage (C:\\deepresearch\\node-DeepResearch\\src\\utils\\schemas.ts:113:20)\n    at getResponse (C:\\deepresearch\\node-DeepResearch\\src\\agent.ts:494:3)\n    at C:\\deepresearch\\node-DeepResearch\\src\\app.ts:693:9"}
+
+    [0m [90m 59 |[39m
+     [90m 60 |[39m [36mexport[39m [36mfunction[39m logError(message[33m:[39m string[33m,[39m context[33m:[39m [33mRecord[39m[33m<[39m[33mstring[39m[33m,[39m any[33m>[39m [33m=[39m {}) {
+    [31m[1m>[22m[39m[90m 61 |[39m   console[33m.[39merror([33mJSON[39m[33m.[39mstringify(createLogEntry([32m'ERROR'[39m[33m,[39m message[33m,[39m context)))[33m;[39m
+     [90m    |[39m           [31m[1m^[22m[39m
+     [90m 62 |[39m }
+     [90m 63 |[39m
+     [90m 64 |[39m [36mexport[39m [36mfunction[39m logDebug(message[33m:[39m string[33m,[39m context[33m:[39m [33mRecord[39m[33m<[39m[33mstring[39m[33m,[39m any[33m>[39m [33m=[39m {}) {[0m
+
+      at logError (src/logging.ts:61:11)
+      at src/app.ts:862:13
+
+  console.log
+    {"severity":"INFO","message":"Loaded .env file successfully","component":"deepsearch","timestamp":"2026-02-15T12:40:33.674Z","path":"C:\\deepresearch\\node-DeepResearch\\.env"}
+
+      at logInfo (src/logging.ts:57:11)
+
+  console.log
+    {"severity":"INFO","message":"LLM Provider resolution","component":"deepsearch","timestamp":"2026-02-15T12:40:33.676Z","envVar":"openai","configFile":"gemini","resolved":"openai","ollamaModel":"gemma3:27b-cloud"}
+
+      at logInfo (src/logging.ts:57:11)
+
+  console.log
+    {"severity":"INFO","message":"Configuration Summary:","component":"deepsearch","timestamp":"2026-02-15T12:40:33.678Z","summary":{"provider":{"name":"openai","isSimulation":false,"model":"gpt-4o-mini","baseUrl":""},"search":{"provider":"jina"},"tools":{"coder":{"model":"gpt-4o-mini","temperature":0.7,"maxTokens":8000},"researchPlanner":{"model":"gpt-4o-mini","temperature":0,"maxTokens":8000},"evaluator":{"model":"gpt-4o-mini","temperature":0,"maxTokens":8000},"errorAnalyzer":{"model":"gpt-4o-mini","temperature":0,"maxTokens":8000},"queryRewriter":{"model":"gpt-4o-mini","temperature":0.1,"maxTokens":8000},"serpCluster":{"model":"gpt-4o-mini","temperature":0,"maxTokens":8000},"agent":{"model":"gpt-4o-mini","temperature":0.7,"maxTokens":8000},"agentBeastMode":{"model":"gpt-4o-mini","temperature":0.7,"maxTokens":8000},"fallback":{"model":"gpt-4o-mini","temperature":0,"maxTokens":8000},"finalizer":{"model":"gpt-4o-mini","temperature":0,"maxTokens":8000},"reducer":{"model":"gpt-4o-mini","temperature":0,"maxTokens":16000}},"defaults":{"stepSleep":1}}}
+
+      at logInfo (src/logging.ts:57:11)
+
+  console.error
+    {"severity":"ERROR","message":"Validation errors:","component":"deepsearch","timestamp":"2026-02-15T12:40:34.011Z","errors":[{"type":"field","value":[],"msg":"The \"messages\" parameter is required.","path":"messages","location":"body"}],"ip":"::ffff:127.0.0.1"}
+
+    [0m [90m 59 |[39m
+     [90m 60 |[39m [36mexport[39m [36mfunction[39m logError(message[33m:[39m string[33m,[39m context[33m:[39m [33mRecord[39m[33m<[39m[33mstring[39m[33m,[39m any[33m>[39m [33m=[39m {}) {
+    [31m[1m>[22m[39m[90m 61 |[39m   console[33m.[39merror([33mJSON[39m[33m.[39mstringify(createLogEntry([32m'ERROR'[39m[33m,[39m message[33m,[39m context)))[33m;[39m
+     [90m    |[39m           [31m[1m^[22m[39m
+     [90m 62 |[39m }
+     [90m 63 |[39m
+     [90m 64 |[39m [36mexport[39m [36mfunction[39m logDebug(message[33m:[39m string[33m,[39m context[33m:[39m [33mRecord[39m[33m<[39m[33mstring[39m[33m,[39m any[33m>[39m [33m=[39m {}) {[0m
+
+      at logError (src/logging.ts:61:11)
+      at src/app.ts:447:13
+      at Layer.handle [as handle_request] (node_modules/express/lib/router/layer.js:95:5)
+      at next (node_modules/express/lib/router/route.js:149:13)
+      at middleware (node_modules/express-validator/lib/middlewares/check.js:16:13)
+
+  console.log
+    {"severity":"INFO","message":"Loaded .env file successfully","component":"deepsearch","timestamp":"2026-02-15T12:40:34.632Z","path":"C:\\deepresearch\\node-DeepResearch\\.env"}
+
+      at logInfo (src/logging.ts:57:11)
+
+  console.log
+    {"severity":"INFO","message":"LLM Provider resolution","component":"deepsearch","timestamp":"2026-02-15T12:40:34.638Z","envVar":"openai","configFile":"gemini","resolved":"openai","ollamaModel":"gemma3:27b-cloud"}
+
+      at logInfo (src/logging.ts:57:11)
+
+  console.log
+    {"severity":"INFO","message":"Configuration Summary:","component":"deepsearch","timestamp":"2026-02-15T12:40:34.641Z","summary":{"provider":{"name":"openai","isSimulation":false,"model":"gpt-4o-mini","baseUrl":""},"search":{"provider":"jina"},"tools":{"coder":{"model":"gpt-4o-mini","temperature":0.7,"maxTokens":8000},"researchPlanner":{"model":"gpt-4o-mini","temperature":0,"maxTokens":8000},"evaluator":{"model":"gpt-4o-mini","temperature":0,"maxTokens":8000},"errorAnalyzer":{"model":"gpt-4o-mini","temperature":0,"maxTokens":8000},"queryRewriter":{"model":"gpt-4o-mini","temperature":0.1,"maxTokens":8000},"serpCluster":{"model":"gpt-4o-mini","temperature":0,"maxTokens":8000},"agent":{"model":"gpt-4o-mini","temperature":0.7,"maxTokens":8000},"agentBeastMode":{"model":"gpt-4o-mini","temperature":0.7,"maxTokens":8000},"fallback":{"model":"gpt-4o-mini","temperature":0,"maxTokens":8000},"finalizer":{"model":"gpt-4o-mini","temperature":0,"maxTokens":8000},"reducer":{"model":"gpt-4o-mini","temperature":0,"maxTokens":16000}},"defaults":{"stepSleep":1}}}
+
+      at logInfo (src/logging.ts:57:11)
+
+  console.log
+    {"severity":"INFO","message":"[chat/completions] Start:","component":"deepsearch","timestamp":"2026-02-15T12:40:35.156Z","model":"test-model","messageCount":1,"hasAuth":true,"requestId":"1771159235156","clientIp":"::ffff:127.0.0.1","logging.googleapis.com/requestId":"1771159235156"}
+
+      at logInfo (src/logging.ts:57:11)
+
+  console.log
+    {"severity":"DEBUG","message":"Input messages","component":"deepsearch","timestamp":"2026-02-15T12:40:35.157Z","messages":[{"role":"user","content":"test"}]}
+
+      at logDebug (src/logging.ts:65:11)
+
+  console.warn
+    {"severity":"WARNING","message":"evaluator failed on object generation -> manual parsing failed -> trying fallback with distilled schema","component":"deepsearch","timestamp":"2026-02-15T12:40:35.459Z"}
+
+    [0m [90m 67 |[39m
+     [90m 68 |[39m [36mexport[39m [36mfunction[39m logWarning(message[33m:[39m string[33m,[39m context[33m:[39m [33mRecord[39m[33m<[39m[33mstring[39m[33m,[39m any[33m>[39m [33m=[39m {}) {
+    [31m[1m>[22m[39m[90m 69 |[39m   console[33m.[39mwarn([33mJSON[39m[33m.[39mstringify(createLogEntry([32m'WARNING'[39m[33m,[39m message[33m,[39m context)))[33m;[39m
+     [90m    |[39m           [31m[1m^[22m[39m
+     [90m 70 |[39m }
+     [90m 71 |[39m[0m
+
+      at logWarning (src/logging.ts:69:11)
+      at ObjectGeneratorSafe.generateObject (src/utils/safe-generator.ts:252:21)
+      at Schemas.setLanguage (src/utils/schemas.ts:113:20)
+      at getResponse (src/agent.ts:494:3)
+      at src/app.ts:693:9
+
+  console.log
+    {"severity":"DEBUG","message":"Prompt: ","component":"deepsearch","timestamp":"2026-02-15T12:40:35.460Z"}
+
+      at logDebug (src/logging.ts:65:11)
+
+  console.error
+    {"severity":"ERROR","message":"All recovery mechanisms failed","component":"deepsearch","timestamp":"2026-02-15T12:40:35.714Z"}
+
+    [0m [90m 59 |[39m
+     [90m 60 |[39m [36mexport[39m [36mfunction[39m logError(message[33m:[39m string[33m,[39m context[33m:[39m [33mRecord[39m[33m<[39m[33mstring[39m[33m,[39m any[33m>[39m [33m=[39m {}) {
+    [31m[1m>[22m[39m[90m 61 |[39m   console[33m.[39merror([33mJSON[39m[33m.[39mstringify(createLogEntry([32m'ERROR'[39m[33m,[39m message[33m,[39m context)))[33m;[39m
+     [90m    |[39m           [31m[1m^[22m[39m
+     [90m 62 |[39m }
+     [90m 63 |[39m
+     [90m 64 |[39m [36mexport[39m [36mfunction[39m logDebug(message[33m:[39m string[33m,[39m context[33m:[39m [33mRecord[39m[33m<[39m[33mstring[39m[33m,[39m any[33m>[39m [33m=[39m {}) {[0m
+
+      at logError (src/logging.ts:61:11)
+      at ObjectGeneratorSafe.generateObject (src/utils/safe-generator.ts:308:23)
+      at Schemas.setLanguage (src/utils/schemas.ts:113:20)
+      at getResponse (src/agent.ts:494:3)
+      at src/app.ts:693:9
+
+  console.error
+    {"severity":"ERROR","message":"[chat/completions] Error:","component":"deepsearch","timestamp":"2026-02-15T12:40:35.716Z","error":"Incorrect API key provided: test-key. You can find your API key at https://platform.openai.com/account/api-keys.","stack":"AI_APICallError: Incorrect API key provided: test-key. You can find your API key at https://platform.openai.com/account/api-keys.\n    at C:\\deepresearch\\node-DeepResearch\\node_modules\\@ai-sdk\\provider-utils\\src\\response-handler.ts:59:16\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at postToApi (C:\\deepresearch\\node-DeepResearch\\node_modules\\@ai-sdk\\provider-utils\\src\\post-to-api.ts:81:28)\n    at OpenAIChatLanguageModel.doGenerate (C:\\deepresearch\\node-DeepResearch\\node_modules\\@ai-sdk\\openai\\src\\openai-chat-language-model.ts:367:50)\n    at fn (C:\\deepresearch\\node-DeepResearch\\node_modules\\ai\\core\\generate-object\\generate-object.ts:609:32)\n    at C:\\deepresearch\\node-DeepResearch\\node_modules\\ai\\core\\telemetry\\record-span.ts:18:22\n    at _retryWithExponentialBackoff (C:\\deepresearch\\node-DeepResearch\\node_modules\\ai\\util\\retry-with-exponential-backoff.ts:36:12)\n    at fn (C:\\deepresearch\\node-DeepResearch\\node_modules\\ai\\core\\generate-object\\generate-object.ts:577:34)\n    at C:\\deepresearch\\node-DeepResearch\\node_modules\\ai\\core\\telemetry\\record-span.ts:18:22\n    at ObjectGeneratorSafe.generateObject (C:\\deepresearch\\node-DeepResearch\\src\\utils\\safe-generator.ts:182:22)\n    at Schemas.setLanguage (C:\\deepresearch\\node-DeepResearch\\src\\utils\\schemas.ts:113:20)\n    at getResponse (C:\\deepresearch\\node-DeepResearch\\src\\agent.ts:494:3)\n    at C:\\deepresearch\\node-DeepResearch\\src\\app.ts:693:9"}
+
+    [0m [90m 59 |[39m
+     [90m 60 |[39m [36mexport[39m [36mfunction[39m logError(message[33m:[39m string[33m,[39m context[33m:[39m [33mRecord[39m[33m<[39m[33mstring[39m[33m,[39m any[33m>[39m [33m=[39m {}) {
+    [31m[1m>[22m[39m[90m 61 |[39m   console[33m.[39merror([33mJSON[39m[33m.[39mstringify(createLogEntry([32m'ERROR'[39m[33m,[39m message[33m,[39m context)))[33m;[39m
+     [90m    |[39m           [31m[1m^[22m[39m
+     [90m 62 |[39m }
+     [90m 63 |[39m
+     [90m 64 |[39m [36mexport[39m [36mfunction[39m logDebug(message[33m:[39m string[33m,[39m context[33m:[39m [33mRecord[39m[33m<[39m[33mstring[39m[33m,[39m any[33m>[39m [33m=[39m {}) {[0m
+
+      at logError (src/logging.ts:61:11)
+      at src/app.ts:862:13
+
+node.exe : FAIL src/__tests__/server.test.ts (15.102 s)
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Users\Rizky Sulaeman\AppData ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (FAIL src/__test...t.ts (15.102 s):S 
+   tring) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  /v1/chat/completions
+    ΓêÜ should require authentication when secret is set (2949 ms)
+    ΓêÜ should allow requests without auth when no secret is set (2646 ms)
+    ΓêÜ should reject requests without user message (1120 ms)
+    ΓêÜ should handle non-streaming request (1523 ms)
+    ΓêÜ should handle streaming request and track tokens correctly (1550 ms)
+    ├ù should track tokens correctly in error response (945 ms)
+    ΓêÜ should provide token usage in Vercel AI SDK format (1709 ms)
+
+  ΓùÅ /v1/chat/completions ΓÇ║ should track tokens correctly in error response
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "Messages array is required and must not be empty"
+    Received: "Invalid request body"
+
+    [0m [90m 251 |[39m     
+expect(response[33m.[39mstatus)[33m.[39mtoBe([35m400[39m)[33m;[39m
+     [90m 252 |[39m     expect(response[33m.[39mbody)[33m.[39mtoHavePropert
+y([32m'error'[39m)[33m;[39m
+    [31m[1m>[22m[39m[90m 253 |[39m     
+expect(response[33m.[39mbody[33m.[39merror)[33m.[39mtoBe([32m'Messages 
+array is required and must not be empty'[39m)[33m;[39m
+     [90m     |[39m                                 [31m[1m^[22m[39m
+     [90m 254 |[39m     
+     [90m 255 |[39m     [90m// Make another request to verify token tracking 
+after error[39m
+     [90m 256 |[39m     [36mconst[39m validResponse [33m=[39m 
+[36mawait[39m request(app)[0m
+
+      at Object.<anonymous> (src/__tests__/server.test.ts:253:33)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 6 passed, 7 total
+Snapshots:   0 total
+Time:        15.224 s
+Ran all test suites matching /src\\__tests__\\server.test.ts/i.

@@ -66,8 +66,26 @@ export default function App() {
                     setLiveSteps(prev => [...prev, { type: 'visit', url, timestamp: Date.now() }]);
                 },
                 onPhase: (phaseIndex, payload) => {
-                    setLiveStepPhaseFromBackend(phaseIndex);
-                    setLiveStepData(prev => ({ ...prev, [phaseIndex]: payload }));
+                    // Monotonic phase: never go backward (e.g. from 2 to 1) even if backend re-sends Phase 1
+                    setLiveStepPhaseFromBackend(prev => Math.max(prev ?? -1, phaseIndex));
+                    setLiveStepData(prev => {
+                        const next = { ...prev, [phaseIndex]: payload };
+                        const existing = prev[phaseIndex];
+                        // Don't overwrite a phase with older/emptier data (e.g. Phase 1 with 0 docs after we had 10)
+                        if (existing && payload?.documents && Array.isArray(payload.documents) && Array.isArray(existing?.documents)) {
+                            if (payload.documents.length < existing.documents.length) return prev;
+                        }
+                        // Don't overwrite Phase 4 (synthesis) with empty summary when we already have one
+                        if (phaseIndex === 4 && existing?.summary && (!payload?.summary || String(payload.summary).trim() === '')) {
+                            return prev;
+                        }
+                        // Don't overwrite Phase 3 (extraction) with empty findings when we already have some
+                        if (phaseIndex === 3 && Array.isArray(existing?.extractedFindings) && existing.extractedFindings.length > 0 &&
+                            (!Array.isArray(payload?.extractedFindings) || payload.extractedFindings.length === 0)) {
+                            return prev;
+                        }
+                        return next;
+                    });
                 },
                 onAnswer: (answer) => {
                     setResults(getResultsFromAnswer({

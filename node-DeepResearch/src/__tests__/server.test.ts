@@ -7,38 +7,38 @@ let app: Express;
 
 describe('/v1/chat/completions', () => {
   jest.setTimeout(120000); // Increase timeout for all tests in this suite
-  
+
   beforeEach(async () => {
     // Set up test environment
     process.env.NODE_ENV = 'test';
     process.env.LLM_PROVIDER = 'openai'; // Use OpenAI provider for tests
     process.env.OPENAI_API_KEY = 'test-key';
     process.env.JINA_API_KEY = 'test-key';
-    
+
     // Clean up any existing secret
     const existingSecretIndex = process.argv.findIndex(arg => arg.startsWith('--secret='));
     if (existingSecretIndex !== -1) {
       process.argv.splice(existingSecretIndex, 1);
     }
-    
+
     // Set up test secret and import server module
     process.argv.push(`--secret=${TEST_SECRET}`);
-    
+
     // Import server module (jest.resetModules() is called automatically before each test)
     const { default: serverModule } = await require('../app');
     app = serverModule;
   });
-  
+
   afterEach(async () => {
     // Clean up environment variables
     delete process.env.OPENAI_API_KEY;
     delete process.env.JINA_API_KEY;
-    
+
     // Clean up any remaining event listeners
     const emitter = EventEmitter.prototype;
     emitter.removeAllListeners();
     emitter.setMaxListeners(emitter.getMaxListeners() + 1);
-    
+
     // Clean up test secret
     const secretIndex = process.argv.findIndex(arg => arg.startsWith('--secret='));
     if (secretIndex !== -1) {
@@ -53,7 +53,7 @@ describe('/v1/chat/completions', () => {
   });
   it('should require authentication when secret is set', async () => {
     // Note: secret is already set in beforeEach
-    
+
     const response = await request(app)
       .post('/v1/chat/completions')
       .send({
@@ -69,14 +69,14 @@ describe('/v1/chat/completions', () => {
     if (secretIndex !== -1) {
       process.argv.splice(secretIndex, 1);
     }
-    
+
     // Reset module cache to ensure clean state
     jest.resetModules();
-    
+
     // Reload server module without secret
     const { default: serverModule } = await require('../app');
     app = serverModule;
-    
+
     const response = await request(app)
       .post('/v1/chat/completions')
       .send({
@@ -151,7 +151,7 @@ describe('/v1/chat/completions', () => {
             on(event: 'error', listener: (err: Error) => void): void;
           };
           let responseData = '';
-          
+
           response.on('error', (err) => {
             cleanup();
             callback(err, null);
@@ -172,22 +172,22 @@ describe('/v1/chat/completions', () => {
         })
         .end((err, res) => {
           if (err) return reject(err);
-          
+
           expect(res.status).toBe(200);
           expect(res.headers['content-type']).toBe('text/event-stream');
-          
+
           // Verify stream format and content
           if (isDone) return; // Prevent multiple resolves
-          
+
           const responseText = res.body as string;
           const chunks = responseText
             .split('\n\n')
             .filter((line: string) => line.startsWith('data: '))
             .map((line: string) => JSON.parse(line.replace('data: ', '')));
-          
+
           // Process all chunks
           expect(chunks.length).toBeGreaterThan(0);
-          
+
           // Verify initial chunk format
           expect(chunks[0]).toMatchObject({
             id: expect.any(String),
@@ -230,7 +230,7 @@ describe('/v1/chat/completions', () => {
 
           // Verify we tracked some completion tokens
           expect(totalCompletionTokens).toBeGreaterThan(0);
-          
+
           // Clean up and resolve
           if (!isDone) {
             cleanup();
@@ -247,11 +247,11 @@ describe('/v1/chat/completions', () => {
         model: 'test-model',
         messages: [] // Invalid messages array
       });
-    
+
     expect(response.status).toBe(400);
     expect(response.body).toHaveProperty('error');
-    expect(response.body.error).toBe('Messages array is required and must not be empty');
-    
+    expect(response.body.error).toBe('Invalid request body');
+
     // Make another request to verify token tracking after error
     const validResponse = await request(app)
       .post('/v1/chat/completions')
@@ -260,7 +260,7 @@ describe('/v1/chat/completions', () => {
         model: 'test-model',
         messages: [{ role: 'user', content: 'test' }]
       });
-    
+
     // Verify token tracking still works after error
     expect(validResponse.body.usage).toMatchObject({
       prompt_tokens: expect.any(Number),
@@ -282,7 +282,7 @@ describe('/v1/chat/completions', () => {
         model: 'test-model',
         messages: [{ role: 'user', content: 'test' }]
       });
-    
+
     expect(response.status).toBe(200);
     const usage = response.body.usage;
 

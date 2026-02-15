@@ -31,6 +31,7 @@ interface GenerateOptions<T> {
   numRetries?: number;
   /** When all recovery fails, return this instead of throwing. Enables graceful degradation. */
   fallbackObject?: T;
+  maxTokens?: number;
 }
 
 export class ObjectGeneratorSafe {
@@ -147,6 +148,7 @@ export class ObjectGeneratorSafe {
       messages,
       numRetries = 0,
       fallbackObject,
+      maxTokens,
     } = options;
 
     if (!model || !schema) {
@@ -183,7 +185,7 @@ export class ObjectGeneratorSafe {
         prompt,
         system,
         messages,
-        maxTokens: getToolConfig(model).maxTokens,
+        maxTokens: maxTokens ?? getToolConfig(model).maxTokens,
         temperature: getToolConfig(model).temperature,
         providerOptions: {
           google: {
@@ -312,10 +314,69 @@ export class ObjectGeneratorSafe {
     }
   }
 
+  /**
+   * Cleans LLM output to extract JSON
+   */
+  private cleanLLMOutput(text: string): string {
+    if (!text) return '';
+    let clean = text.trim();
+
+    // Remove markdown code blocks
+    const codeBlockMatch = clean.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
+    if (codeBlockMatch) {
+      clean = codeBlockMatch[1].trim();
+    }
+
+    // Find first '{' and last '}'
+    const start = clean.indexOf('{');
+    const end = clean.lastIndexOf('}');
+    if (start !== -1 && end !== -1 && end > start) {
+      clean = clean.substring(start, end + 1);
+    }
+
+    return clean;
+  }
+
+  /**
+   * Extract the first complete JSON object by brace matching.
+   * Use when the LLM returns very long output where the first object is valid
+   * but the rest is truncated or invalid (avoids parse errors at line 1000+).
+   */
+  private extractFirstCompleteJsonObject(text: string): string {
+    if (!text || text.length < 2) return text;
+    const start = text.indexOf('{');
+    if (start === -1) return text;
+    let depth = 0;
+    let inString = false;
+    let escape = false;
+    let quoteChar = '';
+    for (let i = start; i < text.length; i++) {
+      const c = text[i];
+      if (inString) {
+        if (escape) { escape = false; continue; }
+        if (c === '\\') { escape = true; continue; }
+        if (c === quoteChar) { inString = false; continue; }
+        continue;
+      }
+      if (c === '"' || c === "'") {
+        inString = true;
+        quoteChar = c;
+        continue;
+      }
+      if (c === '{') { depth++; continue; }
+      if (c === '}') {
+        depth--;
+        if (depth === 0) return text.substring(start, i + 1);
+        continue;
+      }
+    }
+    return text;
+  }
+
   private async handleGenerateObjectError<T>(error: unknown, options?: GenerateOptions<T>): Promise<GenerateObjectResult<T>> {
     if (NoObjectGeneratedError.isInstance(error)) {
       const err = error as { text?: string; response?: { rawResponse?: { body?: string }; body?: string } & Record<string, unknown>; cause?: { message?: string; text?: string } };
-      logWarning('Object not generated according to schema, fallback to manual parsing');
+      // Try to recover silently first
       let rawText = err.text;
 
       // When .text is empty, try alternative sources (AI SDK may not always populate it)
@@ -336,27 +397,53 @@ export class ObjectGeneratorSafe {
         throw error;
       }
 
+      // Try to clean the text first
+      let cleanedText = this.cleanLLMOutput(rawText);
+
+      // When output is very long, parse only the first complete JSON object to avoid
+      // parse errors in truncated or invalid content later (e.g. "line 1,150" in Hjson).
+      const MAX_LENGTH_BEFORE_EXTRACT = 80000;
+      if (cleanedText.length > MAX_LENGTH_BEFORE_EXTRACT) {
+        const extracted = this.extractFirstCompleteJsonObject(cleanedText);
+        if (extracted.length > 0 && extracted.length < cleanedText.length) {
+          logDebug('Using first complete JSON object only (output was very long)', {
+            originalLength: cleanedText.length,
+            extractedLength: extracted.length,
+          });
+          cleanedText = extracted;
+        }
+      }
+
       const usage = (err as any).usage || { promptTokens: 0, completionTokens: 0, totalTokens: 0 };
       // 1. First try standard JSON parsing
       try {
-        const partialResponse = JSON.parse(rawText);
+        const partialResponse = JSON.parse(cleanedText);
         logDebug('JSON parse success!');
         return { object: partialResponse as T, usage };
       } catch {
         // 2. Try jsonrepair to fix truncated/malformed JSON
         try {
           const jsonrepair = await getJsonRepair();
-          const repairedJson = jsonrepair(rawText);
+          const repairedJson = jsonrepair(cleanedText);
           const repairedResponse = JSON.parse(repairedJson);
           logDebug('jsonrepair parse success!');
           return { object: repairedResponse as T, usage };
         } catch {
           // 3. Try Hjson for lenient parsing (trailing commas, comments, etc.)
           try {
-            const hjsonResponse = Hjson.parse(rawText);
+            const hjsonResponse = Hjson.parse(cleanedText);
             logDebug('Hjson parse success!');
             return { object: hjsonResponse as T, usage };
           } catch (hjsonError) {
+            // If manual parsing failing even with cleaned text, try raw text with Hjson as hail mary
+            try {
+              const hjsonRaw = Hjson.parse(rawText);
+              logDebug('Hjson raw parse success!');
+              return { object: hjsonRaw as T, usage };
+            } catch {
+              // proceed to error
+            }
+
             if (options?.fallbackObject !== undefined) {
               logWarning('JSON parsing failed (model returned non-JSON); using fallback object');
               return {

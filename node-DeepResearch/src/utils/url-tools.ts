@@ -10,6 +10,14 @@ import { processImage } from "./image-tools";
 import { chunkText } from "../tools/segment";
 import axiosClient from "./axios-client";
 import { logError, logDebug, logWarning } from '../logging';
+import { RANKING_MAX_ITEMS, RANKING_LOW_SCORE_THRESHOLD, RANKING_REPLACEMENT_BUFFER } from '../config';
+
+/** One entry describing a low-scoring document replaced by a higher-relevance one. */
+export interface ReplacementReasoningEntry {
+  out: { title: string; url: string; score: number };
+  in: { title: string; url: string; score: number };
+  reason: string;
+}
 
 export function normalizeUrl(urlString: string, debug = false, options = {
   removeAnchors: true,
@@ -246,108 +254,135 @@ const normalizeCount = (count: any, total: any) => {
   return total > 0 ? count / total : 0;
 };
 
-// Calculate boosted weights
-export const rankURLs = (urlItems: SearchSnippet[], options: any = {}, trackers: TrackerContext): any[] => {
-  // Default parameters for boosting - can be overridden
+// Calculate boosted weights; runs rerank once and optionally replaces low-scoring docs to keep exactly N.
+export async function rankURLs(
+  urlItems: SearchSnippet[],
+  options: {
+    question?: string;
+    boostHostnames?: string[];
+    maxDocs?: number;
+    replacementBuffer?: number;
+    lowScoreThreshold?: number;
+    freqFactor?: number;
+    hostnameBoostFactor?: number;
+    pathBoostFactor?: number;
+    decayFactor?: number;
+    jinaRerankFactor?: number;
+    minBoost?: number;
+    maxBoost?: number;
+  } = {},
+  trackers: TrackerContext
+): Promise<{ weightedURLs: BoostedSearchSnippet[]; replacementReasoning: ReplacementReasoningEntry[] }> {
   const {
-    freqFactor = 0.5,           // How much to boost based on term frequency
-    hostnameBoostFactor = 0.5,  // How much to boost based on hostname frequency
-    pathBoostFactor = 0.4,      // How much to boost based on path frequency
-    decayFactor = 0.8,          // Decay factor for longer paths (0-1)
-    jinaRerankFactor = 0.8,     // How much to boost based on Jina reranking
-    minBoost = 0,               // Minimum boost score
-    maxBoost = 5,                // Maximum boost score cap
-    question = '',              // Optional question for Jina reranking
-    boostHostnames = [],        // Optional hostnames to boost
+    freqFactor = 0.5,
+    hostnameBoostFactor = 0.5,
+    pathBoostFactor = 0.4,
+    decayFactor = 0.8,
+    jinaRerankFactor = 0.8,
+    minBoost = 0,
+    maxBoost = 5,
+    question = '',
+    boostHostnames = [],
+    maxDocs = RANKING_MAX_ITEMS,
+    replacementBuffer = RANKING_REPLACEMENT_BUFFER,
+    lowScoreThreshold = RANKING_LOW_SCORE_THRESHOLD,
   } = options;
 
-  // Count URL parts first
-  const counts = countUrlParts(urlItems);
+  // Cap input size so we have N + buffer for replacement pool
+  const poolSize = maxDocs + replacementBuffer;
+  const items = urlItems.length > poolSize ? urlItems.slice(0, poolSize) : urlItems;
+
+  const counts = countUrlParts(items);
   const { hostnameCount, pathPrefixCount, totalUrls } = counts;
 
   if (question.trim().length > 0) {
-    // Step 1: Create a record to track unique content with their original indices
     const uniqueContentMap: Record<string, number[]> = {};
-
-    urlItems.forEach((item, originalIndex) => {
+    items.forEach((item, originalIndex) => {
       const mergedContent = smartMergeStrings(item.title, item.description);
-
-      if (!uniqueContentMap[mergedContent]) {
-        uniqueContentMap[mergedContent] = [originalIndex];
-      } else {
-        uniqueContentMap[mergedContent].push(originalIndex);
-      }
+      if (!uniqueContentMap[mergedContent]) uniqueContentMap[mergedContent] = [];
+      uniqueContentMap[mergedContent].push(originalIndex);
     });
-
-    // Step 2: Rerank only the unique contents
     const uniqueContents = Object.keys(uniqueContentMap);
     const uniqueIndicesMap = Object.values(uniqueContentMap);
-    logDebug(`unique URLs: ${urlItems.length}->${uniqueContents.length}`);
-    rerankDocuments(question, uniqueContents, trackers.tokenTracker)
-      .then(({ results }) => {
-        // Step 3: Map the scores back to all original items
-        results.forEach(({ index, relevance_score }) => {
-          const originalIndices = uniqueIndicesMap[index];
-          const boost = relevance_score * jinaRerankFactor;
-
-          // Apply the same boost to all items with identical content
-          originalIndices.forEach((originalIndex: number) => {
-            (urlItems[originalIndex] as BoostedSearchSnippet).jinaRerankBoost = boost;
-          });
-        });
+    logDebug(`unique URLs: ${items.length}->${uniqueContents.length}`);
+    const { results } = await rerankDocuments(question, uniqueContents, trackers.tokenTracker);
+    results.forEach(({ index, relevance_score }) => {
+      const originalIndices = uniqueIndicesMap[index] ?? [];
+      const boost = relevance_score * jinaRerankFactor;
+      originalIndices.forEach((originalIndex: number) => {
+        const u = items[originalIndex] as BoostedSearchSnippet;
+        u.jinaRerankBoost = boost;
+        u.jinaRelevanceScore = relevance_score;
       });
+    });
   }
 
-
-  return (urlItems as BoostedSearchSnippet[]).map(item => {
+  const boosted = (items as BoostedSearchSnippet[]).map(item => {
     if (!item || !item.url) {
       logError('Skipping invalid item:', { item });
-      return item; // Return unchanged
+      return { ...item, freqBoost: 0, hostnameBoost: 0, pathBoost: 0, jinaRerankBoost: item?.jinaRerankBoost ?? 0, finalScore: 0 } as BoostedSearchSnippet;
     }
-
     const { hostname, path } = extractUrlParts(item.url);
-
-    // Base weight from original
-    const freq = item.weight || 0; // Default to 1 if weight is missing
-
-    // Hostname boost (normalized by total URLs)
+    const freq = item.weight || 0;
     const hostnameFreq = normalizeCount(hostnameCount[hostname] || 0, totalUrls);
     const hostnameBoost = hostnameFreq * hostnameBoostFactor + (boostHostnames.includes(hostname) ? 2 : 0);
-
-    // Path boost (consider all path prefixes with decay for longer paths)
     let pathBoost = 0;
     const pathSegments = path.split('/').filter(segment => segment.length > 0);
     pathSegments.forEach((segment, index) => {
       const prefix = '/' + pathSegments.slice(0, index + 1).join('/');
-      const prefixCount = pathPrefixCount[prefix] || 0;
-      const prefixFreq = normalizeCount(prefixCount, totalUrls);
-
-      // Apply decay factor based on path depth
-      const decayedBoost = prefixFreq * Math.pow(decayFactor, index) * pathBoostFactor;
-      pathBoost += decayedBoost;
+      const prefixFreq = normalizeCount(pathPrefixCount[prefix] || 0, totalUrls);
+      pathBoost += prefixFreq * Math.pow(decayFactor, index) * pathBoostFactor;
     });
-
     const freqBoost = freq / totalUrls * freqFactor;
-    const jinaRerankBoost = item.jinaRerankBoost || 0;
-    // Calculate new weight with clamping
+    const jinaRerankBoost = item.jinaRerankBoost ?? 0;
     const finalScore = Math.min(
-      Math.max(
-        hostnameBoost
-        + pathBoost
-        + freqBoost
-        + jinaRerankBoost, minBoost),
-      maxBoost);
-
+      Math.max(hostnameBoost + pathBoost + freqBoost + jinaRerankBoost, minBoost),
+      maxBoost
+    );
     return {
       ...item,
       freqBoost,
       hostnameBoost,
       pathBoost,
       jinaRerankBoost,
+      jinaRelevanceScore: item.jinaRelevanceScore,
       finalScore
     } as BoostedSearchSnippet;
-  }).sort((a, b) => b.finalScore - a.finalScore);
-};
+  });
+
+  const sorted = boosted.sort((a, b) => b.finalScore - a.finalScore);
+  const replacementReasoning: ReplacementReasoningEntry[] = [];
+  const reasonText = `Score below ${Math.round(lowScoreThreshold * 100)}% threshold`;
+
+  const topN = sorted.slice(0, maxDocs);
+  const rest = sorted.slice(maxDocs);
+  const used = new Set<string>(topN.map(d => d.url));
+
+  for (let i = 0; i < topN.length; i++) {
+    const doc = topN[i];
+    const rel = doc.jinaRelevanceScore ?? doc.jinaRerankBoost / jinaRerankFactor;
+    if (rel >= lowScoreThreshold) continue;
+    const replacement = rest.find(r => !used.has(r.url) && (r.jinaRelevanceScore ?? r.jinaRerankBoost / jinaRerankFactor) >= lowScoreThreshold);
+    if (!replacement) continue;
+    used.delete(doc.url);
+    used.add(replacement.url);
+    topN[i] = replacement;
+    replacementReasoning.push({
+      out: { title: doc.title ?? '', url: doc.url ?? '', score: rel },
+      in: {
+        title: replacement.title ?? '',
+        url: replacement.url ?? '',
+        score: replacement.jinaRelevanceScore ?? replacement.jinaRerankBoost / jinaRerankFactor
+      },
+      reason: reasonText
+    });
+  }
+
+  return {
+    weightedURLs: topN,
+    replacementReasoning
+  };
+}
 
 export const addToAllURLs = (r: SearchSnippet, allURLs: Record<string, SearchSnippet>, weightDelta = 1) => {
   const nURL = normalizeUrl(r.url);
@@ -364,7 +399,7 @@ export const addToAllURLs = (r: SearchSnippet, allURLs: Record<string, SearchSni
   }
 }
 
-export const sortSelectURLs = (allURLs: BoostedSearchSnippet[], maxURLs = 70): any[] => {
+export const sortSelectURLs = (allURLs: BoostedSearchSnippet[], maxURLs = RANKING_MAX_ITEMS): any[] => {
   if (!allURLs || allURLs.length === 0) return [];
 
   return (allURLs)

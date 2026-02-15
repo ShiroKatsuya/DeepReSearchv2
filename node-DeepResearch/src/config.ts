@@ -56,6 +56,35 @@ export const OLLAMA_BASE_URL = env.OLLAMA_BASE_URL || 'http://localhost:11434/v1
 export const SEARCH_PROVIDER = configJson.defaults.search_provider;
 export const STEP_SLEEP = configJson.defaults.step_sleep;
 
+// Processing Limits
+export const QUERY_ANALYSIS_MAX_TOKENS = parseInt(process.env.QUERY_ANALYSIS_MAX_TOKENS || '2000', 10);
+export const QUERY_ANALYSIS_MAX_CONCEPTS = parseInt(process.env.QUERY_ANALYSIS_MAX_CONCEPTS || '10', 10);
+export const QUERY_ANALYSIS_DEPTH = process.env.QUERY_ANALYSIS_DEPTH || 'high';
+
+export const RETRIEVAL_TOP_K = parseInt(process.env.RETRIEVAL_TOP_K || '30', 10);
+export const RETRIEVAL_MAX_DOCS = parseInt(process.env.RETRIEVAL_MAX_DOCS || '100', 10);
+/** Max number of articles/documents to scan during retrieval; used for phase 1 "Articles Scanned" and to cap retrieval. */
+export const ARTICLES_SCANNED_LIMIT = parseInt(process.env.ARTICLES_SCANNED_LIMIT || process.env.RETRIEVAL_MAX_DOCS || '100', 10);
+export const RETRIEVAL_MIN_SCORE = parseFloat(process.env.RETRIEVAL_MIN_SCORE || '0.5');
+
+export const RANKING_MAX_ITEMS = parseInt(process.env.RANKING_MAX_ITEMS || '20', 10);
+export const RANKING_SCORE_THRESHOLD = parseFloat(process.env.RANKING_SCORE_THRESHOLD || '0.0');
+/** Relevance score below this (0–1) triggers replacement with next doc from rerank list. Default 0.20 (20%). */
+export const RANKING_LOW_SCORE_THRESHOLD = parseFloat(process.env.RANKING_LOW_SCORE_THRESHOLD || '0.20');
+/** Extra docs to include in rerank pool for replacing low-scoring docs. Output count stays RANKING_MAX_ITEMS. */
+export const RANKING_REPLACEMENT_BUFFER = parseInt(process.env.RANKING_REPLACEMENT_BUFFER || '10', 10);
+export const RANKING_DEPTH = process.env.RANKING_DEPTH || 'standard';
+
+export const EVIDENCE_MAX_SNIPPETS = parseInt(process.env.EVIDENCE_MAX_SNIPPETS || '10', 10);
+export const EVIDENCE_MAX_SENTENCES = parseInt(process.env.EVIDENCE_MAX_SENTENCES || '10', 10);
+export const EVIDENCE_LENGTH_LIMIT = parseInt(process.env.EVIDENCE_LENGTH_LIMIT || '1000', 10);
+
+export const SYNTHESIS_MAX_TOKENS = parseInt(process.env.SYNTHESIS_MAX_TOKENS || '1000000', 10);
+export const SYNTHESIS_MAX_STEPS = parseInt(process.env.SYNTHESIS_MAX_STEPS || '10', 10);
+export const SYNTHESIS_REASONING_DEPTH = process.env.SYNTHESIS_REASONING_DEPTH || 'deep';
+
+
+
 // Determine LLM provider
 export const LLM_PROVIDER: LLMProvider = (() => {
   const provider = process.env.LLM_PROVIDER || configJson.defaults.llm_provider;

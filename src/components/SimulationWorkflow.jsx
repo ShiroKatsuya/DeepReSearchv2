@@ -252,6 +252,10 @@ export default function SimulationWorkflow({ simulationData, onComplete, isLive 
 
 function QueryAnalysisView({ data, progress }) {
     const { t } = useTranslation();
+    // Normalize so backend simulation or malformed payload never shows "null"
+    const medicalConcepts = Array.isArray(data?.medicalConcepts) ? data.medicalConcepts : [];
+    const expandedTerms = Array.isArray(data?.expandedTerms) ? data.expandedTerms : [];
+    const searchStrategy = data?.searchStrategy ?? t('simulation.steps.0.strategy_fallback', 'Keyword search across available databases');
     return (
         <motion.div
             className="sim-step"
@@ -267,7 +271,7 @@ function QueryAnalysisView({ data, progress }) {
                 <div className="sim-step__concepts">
                     <p className="sim-step__label">{t('simulation.steps.0.concepts')}</p>
                     <div className="sim-step__tags">
-                        {data.medicalConcepts?.map((concept, i) => (
+                        {medicalConcepts.map((concept, i) => (
                             <motion.span
                                 key={i}
                                 className="sim-step__tag"
@@ -281,12 +285,17 @@ function QueryAnalysisView({ data, progress }) {
                                 <span className="sim-step__tag-type">{concept.type}</span>
                             </motion.span>
                         ))}
+                        {medicalConcepts.length === 0 && (
+                            <span className="sim-step__tag" style={{ borderColor: '#94a3b8', color: '#64748b', backgroundColor: 'var(--color-surface-elevated)' }}>
+                                {t('simulation.steps.0.no_concepts', 'No concepts extracted yet')}
+                            </span>
+                        )}
                     </div>
                 </div>
                 <div className="sim-step__expansion">
                     <p className="sim-step__label">{t('simulation.steps.0.terms')}</p>
                     <div className="sim-step__terms">
-                        {data.expandedTerms?.map((term, i) => (
+                        {expandedTerms.map((term, i) => (
                             <motion.span
                                 key={i}
                                 className="sim-step__term"
@@ -297,6 +306,11 @@ function QueryAnalysisView({ data, progress }) {
                                 {term}
                             </motion.span>
                         ))}
+                        {expandedTerms.length === 0 && (
+                            <span className="sim-step__term" style={{ color: 'var(--color-text-muted)' }}>
+                                {t('simulation.steps.0.no_terms', 'No expanded terms yet')}
+                            </span>
+                        )}
                     </div>
                 </div>
                 <motion.p
@@ -304,7 +318,7 @@ function QueryAnalysisView({ data, progress }) {
                     initial={{ opacity: 0 }}
                     animate={{ opacity: progress > 50 ? 1 : 0 }}
                 >
-                    <Database size={14} /> {data.searchStrategy}
+                    <Database size={14} /> {searchStrategy}
                 </motion.p>
             </div>
         </motion.div>
@@ -313,6 +327,12 @@ function QueryAnalysisView({ data, progress }) {
 
 function SemanticRetrievalView({ data, progress }) {
     const { t } = useTranslation();
+    const databases = Array.isArray(data?.databases) ? data.databases : [];
+    const totalSearched = typeof data?.totalSearched === 'number' ? data.totalSearched : 0;
+    const documents = Array.isArray(data?.documents) ? data.documents : [];
+
+    const displayTotal = Math.round((progress / 100) * totalSearched) || documents.length * 10 || 0;
+
     return (
         <motion.div
             className="sim-step"
@@ -326,7 +346,7 @@ function SemanticRetrievalView({ data, progress }) {
             </div>
             <div className="sim-step__content">
                 <div className="sim-step__databases">
-                    {data.databases?.map((db, i) => (
+                    {databases.map((db, i) => (
                         <motion.div
                             key={i}
                             className="sim-step__db-card"
@@ -354,7 +374,7 @@ function SemanticRetrievalView({ data, progress }) {
                         transition={{ delay: 0.5, type: 'spring' }}
                     >
                         <span className="sim-step__stat-number">
-                            {Math.round((progress / 100) * data.totalSearched).toLocaleString()}
+                            {displayTotal.toLocaleString()}
                         </span>
                         <span className="sim-step__stat-label">{t('simulation.steps.1.scanned')}</span>
                     </motion.div>
@@ -364,10 +384,47 @@ function SemanticRetrievalView({ data, progress }) {
                         animate={{ scale: 1 }}
                         transition={{ delay: 0.7, type: 'spring' }}
                     >
-                        <span className="sim-step__stat-number">{data.documents?.length || 0}</span>
+                        <span className="sim-step__stat-number">{documents.length}</span>
                         <span className="sim-step__stat-label">{t('simulation.steps.1.found')}</span>
                     </motion.div>
                 </div>
+                {documents.length > 0 && (
+                    <div className="sim-step__retrieved-links">
+                        <p className="sim-step__label">{t('simulation.steps.1.retrieved_articles')}</p>
+                        <ul className="sim-step__link-list" aria-label={t('simulation.steps.1.open_link')}>
+                            {documents.map((doc, i) => {
+                                const url = doc.url || doc.link;
+                                const title = doc.title || doc.excerpt || url || '';
+                                const hostname = url ? (() => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return ''; } })() : '';
+                                return (
+                                    <motion.li
+                                        key={doc.id || i}
+                                        className="sim-step__link-item"
+                                        initial={{ opacity: 0, x: -8 }}
+                                        animate={{ opacity: 1, x: 0 }}
+                                        transition={{ delay: 0.3 + i * 0.05 }}
+                                    >
+                                        {url ? (
+                                            <a
+                                                href={url}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="sim-step__link"
+                                                title={url}
+                                            >
+                                                <FileText size={14} className="sim-step__link-icon" aria-hidden />
+                                                <span className="sim-step__link-title">{title || url}</span>
+                                                {hostname && <span className="sim-step__link-host">{hostname}</span>}
+                                            </a>
+                                        ) : (
+                                            <span className="sim-step__link-title">{title || t('simulation.steps.1.no_url', 'No URL')}</span>
+                                        )}
+                                    </motion.li>
+                                );
+                            })}
+                        </ul>
+                    </div>
+                )}
             </div>
         </motion.div>
     );
@@ -417,6 +474,30 @@ function RelevanceRankingView({ data, progress }) {
                         </motion.div>
                     ))}
                 </div>
+                {data.replacementReasoning?.length > 0 && (
+                    <div className="sim-step__replacement-reasoning">
+                        <p className="sim-step__label">{t('simulation.steps.2.replacement_heading', 'Replacement logic')}</p>
+                        <ul className="sim-step__replacement-list">
+                            {data.replacementReasoning.map((entry, idx) => (
+                                <motion.li
+                                    key={idx}
+                                    className="sim-step__replacement-item"
+                                    initial={{ opacity: 0, y: 8 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    transition={{ delay: idx * 0.1 }}
+                                >
+                                    {t('simulation.steps.2.replaced_with', {
+                                        outTitle: entry.out?.title?.slice(0, 50) || entry.out?.url || '',
+                                        outScore: Math.round((entry.out?.score ?? 0) * 100),
+                                        inTitle: entry.in?.title?.slice(0, 50) || entry.in?.url || '',
+                                        inScore: Math.round((entry.in?.score ?? 0) * 100),
+                                        reason: entry.reason || ''
+                                    })}
+                                </motion.li>
+                            ))}
+                        </ul>
+                    </div>
+                )}
             </div>
         </motion.div>
     );
@@ -468,6 +549,11 @@ function EvidenceExtractionView({ data, progress }) {
 
 function SynthesisView({ data, progress }) {
     const { t } = useTranslation();
+    const summary = data?.summary != null ? String(data.summary).trim() : '';
+    const hasSummary = summary.length > 0;
+    const displayText = hasSummary
+        ? (progress > 50 ? summary.slice(0, Math.floor((progress / 100) * summary.length)) : t('simulation.steps.4.generating'))
+        : (progress >= 100 ? t('simulation.steps.4.no_summary') || 'No summary was generated. Check the final answer in results.' : t('simulation.steps.4.generating'));
     return (
         <motion.div
             className="sim-step"
@@ -485,11 +571,13 @@ function SynthesisView({ data, progress }) {
                     initial={{ opacity: 0 }}
                     animate={{ opacity: progress > 30 ? 1 : 0.3 }}
                 >
-                    <div className="sim-step__typing-indicator">
-                        <span /><span /><span />
-                    </div>
+                    {!hasSummary && progress < 100 && (
+                        <div className="sim-step__typing-indicator">
+                            <span /><span /><span />
+                        </div>
+                    )}
                     <p className="sim-step__synthesis-text">
-                        {progress > 50 ? data.summary?.slice(0, Math.floor((progress / 100) * data.summary.length)) : t('simulation.steps.4.generating')}
+                        {displayText}
                     </p>
                 </motion.div>
             </div>

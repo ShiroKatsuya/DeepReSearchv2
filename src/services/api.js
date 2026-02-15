@@ -99,6 +99,9 @@ export async function startDeepResearch(query, callbacks = {}, signal = null) {
 
                     // Simulation-compatible phase payload (0..4)
                     if (typeof delta?.phase === 'number' && delta?.payload !== undefined) {
+                        if (delta.phase === 0) {
+                            console.log('Phase 0 received:', delta.payload);
+                        }
                         onPhase?.(delta.phase, delta.payload);
                         continue;
                     }

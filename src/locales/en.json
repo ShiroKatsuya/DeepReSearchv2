@@ -124,17 +124,25 @@
             {
                 "title": "Query Analysis & Concept Extraction",
                 "concepts": "Identified Medical Concepts:",
-                "terms": "Expanded Search Terms:"
+                "terms": "Expanded Search Terms:",
+                "strategy_fallback": "Keyword search across available databases",
+                "no_concepts": "No concepts extracted yet",
+                "no_terms": "No expanded terms yet"
             },
             {
                 "title": "Semantic Vector Retrieval",
                 "scanned": "Articles Scanned",
                 "found": "Relevant Found",
                 "searching": "Searching...",
-                "retrieved": "✓ Retrieved"
+                "retrieved": "✓ Retrieved",
+                "retrieved_articles": "Retrieved articles & sources",
+                "open_link": "Open link",
+                "no_url": "No URL"
             },
             {
-                "title": "Relevance Ranking & Scoring"
+                "title": "Relevance Ranking & Scoring",
+                "replacement_heading": "Replacement logic",
+                "replaced_with": "Replaced \"{{outTitle}}\" ({{outScore}}%) with \"{{inTitle}}\" ({{inScore}}%) — {{reason}}"
             },
             {
                 "title": "Evidence Extraction",
@@ -142,7 +150,8 @@
             },
             {
                 "title": "Synthesis & Summary Generation",
-                "generating": "Generating evidence-based synthesis..."
+                "generating": "Generating evidence-based synthesis...",
+                "no_summary": "No summary was generated. Check the final answer in results."
             }
         ]
     },

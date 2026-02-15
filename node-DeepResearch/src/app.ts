@@ -24,6 +24,8 @@ import { logInfo, logError, logDebug, logWarning } from './logging';
 import { body, validationResult } from 'express-validator';
 import { LLM_PROVIDER, IS_SIMULATION_MODE, FELL_BACK_TO_SIMULATION, OLLAMA_BASE_URL, getToolConfig, SEARCH_PROVIDER } from './config';
 import type { ToolName } from './config';
+import { buildUnifiedPayload, convertToSimulationDocument } from './utils/simulation-tools';
+import { SearchSnippet } from './types';
 
 const app = express();
 
@@ -424,97 +426,6 @@ async function processQueue(streamingState: StreamingState, res: Response, reque
   streamingState.processingQueue = false;
 }
 
-/** Extract bullet or numbered-list findings from markdown (same logic as frontend). */
-function extractKeyFindingsFromMarkdown(markdown: string): string[] {
-  if (!markdown?.trim()) return [];
-  const lines = markdown.split(/\n/).map((l) => l.trim()).filter(Boolean);
-  const bulletItems = lines
-    .filter((line) => /^[-*•]\s+/.test(line) || /^\d+\.\s+/.test(line))
-    .map((line) => line.replace(/^[-*•]\s+/, '').replace(/^\d+\.\s+/, '').trim())
-    .filter((s) => s.length > 10);
-  if (bulletItems.length > 0) return bulletItems.slice(0, 10);
-  const sentences = markdown
-    .replace(/\n/g, ' ')
-    .split(/(?<=[.!?])\s+/)
-    .map((s) => s.trim())
-    .filter((s) => s.length > 15);
-  return sentences.slice(0, 3);
-}
-
-/** Build simulation-compatible unified payload and phase payloads from getResponse result. */
-function buildUnifiedPayload(
-  originalQuery: string,
-  searchQueriesCollected: string[],
-  finalStep: AnswerAction,
-  allURLs: string[],
-  searchProvider: string
-): { unifiedResult: UnifiedResult; phasePayloads: unknown[] } {
-  const references = (finalStep.references ?? []).filter((r): r is Reference => !!r?.url && !!r?.title);
-  const expandedTerms = searchQueriesCollected.length > 0 ? [...new Set(searchQueriesCollected)] : [originalQuery, ...originalQuery.split(/\s+/).filter((w) => w.length > 4)];
-  const dbDisplay = searchProvider === 'jina' ? 'PubMed, Cochrane Library, ClinicalTrials.gov' : searchProvider === 'serper' ? 'Web (Serper)' : searchProvider === 'brave' ? 'Web (Brave)' : searchProvider === 'ollama' ? 'PubMed, Cochrane Library, ClinicalTrials.gov' : 'Web';
-  const queryAnalysis: QueryAnalysis = {
-    originalQuery,
-    medicalConcepts: [{ term: originalQuery.split(/\s+/).slice(0, 4).join(' '), type: 'Query', meshId: null, color: '#3b82f6' }],
-    expandedTerms,
-    searchStrategy: `Semantic and keyword search across ${dbDisplay}`,
-  };
-
-  const retrievedDocuments: SimulationDocument[] = references.map((ref, idx) => {
-    let year: number | undefined;
-    let journal: string | undefined;
-    try {
-      if (ref.dateTime) {
-        const d = new Date(ref.dateTime);
-        if (!isNaN(d.getTime())) year = d.getFullYear();
-      }
-      const u = new URL(ref.url);
-      journal = u.hostname.replace(/^www\./, '');
-    } catch {
-      // leave journal/year undefined
-    }
-    return {
-      id: `live-doc-${idx}`,
-      title: ref.title,
-      url: ref.url,
-      authors: [],
-      journal,
-      year,
-      volume: undefined,
-      pages: undefined,
-      doi: undefined,
-      pmid: undefined,
-      evidenceType: 'web',
-      relevanceScore: typeof ref.relevanceScore === 'number' ? ref.relevanceScore : 0.85,
-      excerpt: ref.exactQuote || ref.title,
-      highlightTerms: [],
-    };
-  });
-
-  const keyFindings = extractKeyFindingsFromMarkdown(finalStep.mdAnswer ?? finalStep.answer ?? '');
-  const summary = finalStep.mdAnswer ?? finalStep.answer ?? '';
-  let limitations: string | undefined;
-  const limMatch = summary.match(/(?:limitations?|considerations?)\s*[:\-]\s*([^\n]+(?:\n(?!\n)[^\n]+)*)/i);
-  if (limMatch) limitations = limMatch[1].trim();
-
-  const synthesis: SynthesisPayload = {
-    summary,
-    confidence: 87,
-    evidenceLevel: 'Based on cited web and literature sources',
-    keyFindings: keyFindings.length > 0 ? keyFindings : retrievedDocuments.slice(0, 5).map((d) => d.excerpt.slice(0, 120) + (d.excerpt.length > 120 ? '…' : '')),
-    limitations,
-  };
-
-  const unifiedResult: UnifiedResult = { queryAnalysis, synthesis, retrievedDocuments };
-
-  const phasePayloads: unknown[] = [
-    queryAnalysis,
-    { databases: dbDisplay.split(', ').map((s) => s.trim()), totalSearched: Math.max(allURLs.length * 50, 1000), documents: retrievedDocuments },
-    { rankedDocuments: [...retrievedDocuments].sort((a, b) => b.relevanceScore - a.relevanceScore) },
-    { documents: retrievedDocuments, extractedFindings: synthesis.keyFindings },
-    synthesis,
-  ];
-  return { unifiedResult, phasePayloads };
-}
 
 const validationRules = [
   // Rule: messages is required and must be a string
@@ -555,6 +466,7 @@ app.post('/v1/chat/completions', validationRules, (async (req: Request, res: Res
     hasAuth: !!req.headers.authorization,
     requestId: Date.now().toString(),
     clientIp: clientIp,
+    maxSteps: req.body.max_steps,
   });
 
   const body = req.body as ChatCompletionRequest;
@@ -738,6 +650,27 @@ app.post('/v1/chat/completions', validationRules, (async (req: Request, res: Res
           processQueue(streamingState, res, requestId, created, body.model);
         });
       }
+
+      if (step.action === 'phase') {
+        const chunk: ChatCompletionChunk = {
+          id: requestId,
+          object: 'chat.completion.chunk',
+          created,
+          model: body.model,
+          system_fingerprint: 'fp_' + requestId,
+          choices: [{
+            index: 0,
+            delta: {
+              type: 'json',
+              phase: (step as any).phase,
+              payload: (step as any).payload
+            },
+            logprobs: null,
+            finish_reason: null,
+          }]
+        };
+        res.write(`data: ${JSON.stringify(chunk)}\n\n`);
+      }
     };
     context.actionTracker.on('action', actionListener);
 
@@ -773,7 +706,8 @@ app.post('/v1/chat/completions', validationRules, (async (req: Request, res: Res
       body.search_language_code,
       body.search_provider,
       body.with_images,
-      body.team_size
+      body.team_size,
+      body.max_steps
     )
     let finalAnswer = (finalStep as AnswerAction).mdAnswer;
 
@@ -829,8 +763,7 @@ app.post('/v1/chat/completions', validationRules, (async (req: Request, res: Res
       };
       res.write(`data: ${JSON.stringify(closeThinkChunk)}\n\n`);
 
-      // Emit simulation-compatible phase payloads (0..4) with short delays so the UI can show each step, then final chunk
-      const phaseDelayMs = 400;
+      // Emit final unified result (no need to retroactive phases anymore as agent emits them in real-time)
       const originalQuery = (() => {
         const last = body.messages[body.messages.length - 1];
         if (!last || last.role !== 'user') return '';
@@ -846,27 +779,25 @@ app.post('/v1/chat/completions', validationRules, (async (req: Request, res: Res
       const answerStep = finalStep as AnswerAction;
       const shouldEmitPhases = answerStep.action === 'answer';
       let unifiedResult: UnifiedResult | undefined;
+
       if (shouldEmitPhases) {
-        const built = buildUnifiedPayload(originalQuery, searchQueriesCollected, answerStep, allURLs, searchProvider);
+        // Convert SearchSnippet[] to SimulationDocument[]
+        // allURLs is now SearchSnippet[] from agent
+        const simDocs = (allURLs as unknown as SearchSnippet[]).map((s, i) => convertToSimulationDocument(s, i));
+
+        const built = buildUnifiedPayload(
+          originalQuery,
+          searchQueriesCollected,
+          answerStep,
+          simDocs,
+          searchProvider
+        );
         unifiedResult = built.unifiedResult;
-        for (let phase = 0; phase < built.phasePayloads.length; phase++) {
-          const phaseChunk: ChatCompletionChunk = {
-            id: requestId,
-            object: 'chat.completion.chunk',
-            created,
-            model: body.model,
-            system_fingerprint: 'fp_' + requestId,
-            choices: [{
-              index: 0,
-              delta: { phase, payload: built.phasePayloads[phase] },
-              logprobs: null,
-              finish_reason: null,
-            }],
-          };
-          res.write(`data: ${JSON.stringify(phaseChunk)}\n\n`);
-          if (phase < built.phasePayloads.length - 1) {
-            await new Promise((r) => setTimeout(r, phaseDelayMs));
-          }
+
+        // Ensure Phase 4 (synthesis) is emitted so the workflow shows Evidence-Based Summary (e.g. if agent exited via beast mode before emitting)
+        if (body.stream && unifiedResult?.synthesis && !context.actionTracker.hasCompletedPhase(4)) {
+          logDebug('[chat/completions] Emitting Phase 4 (synthesis) from app so workflow receives summary');
+          context.actionTracker.trackPhase(4, unifiedResult.synthesis);
         }
       }
       // After the content is fully streamed, send the final chunk with finish_reason and usage

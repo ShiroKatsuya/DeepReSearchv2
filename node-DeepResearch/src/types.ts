@@ -2,7 +2,7 @@
 import { CoreMessage, LanguageModelUsage } from "ai";
 
 type BaseAction = {
-  action: "search" | "answer" | "reflect" | "visit" | "coding";
+  action: "search" | "answer" | "reflect" | "visit" | "coding" | "phase";
   think: string;
 };
 
@@ -72,7 +72,13 @@ export type CodingAction = BaseAction & {
   codingIssue: string;
 };
 
-export type StepAction = SearchAction | AnswerAction | ReflectAction | VisitAction | CodingAction;
+export type PhaseAction = BaseAction & {
+  action: "phase";
+  phase: number;
+  payload: unknown;
+};
+
+export type StepAction = SearchAction | AnswerAction | ReflectAction | VisitAction | CodingAction | PhaseAction;
 
 export type EvaluationType = 'definitive' | 'freshness' | 'plurality' | 'attribution' | 'completeness' | 'strict';
 
@@ -234,8 +240,18 @@ export type BoostedSearchSnippet = SearchSnippet & {
   hostnameBoost: number;
   pathBoost: number;
   jinaRerankBoost: number;
+  /** Raw reranker relevance score (0–1); used for low-score replacement threshold. */
+  jinaRelevanceScore?: number;
   finalScore: number;
-}
+  /** Model-assigned relevance (0–1); used when converting to SimulationDocument. */
+  modelRelevanceScore?: number;
+  /** Model-assigned confidence in relevance (0–1). */
+  modelConfidenceScore?: number;
+  /** Model-assigned importance weight (0–1). */
+  modelImportanceWeight?: number;
+  /** Model's brief rationale for relevance/credibility. */
+  modelRelevanceRationale?: string;
+};
 
 // OpenAI API Types
 export interface Model {
@@ -278,6 +294,7 @@ export interface ChatCompletionRequest {
   search_language_code?: string;
   search_provider?: string;
   team_size?: number;
+  max_steps?: number;
 }
 
 export interface URLAnnotation {
@@ -344,6 +361,12 @@ export type SimulationDocument = {
   relevanceScore: number;
   excerpt: string;
   highlightTerms?: string[];
+  /** Model-assigned confidence in relevance (0–1). */
+  confidenceScore?: number;
+  /** Model-assigned importance weight for synthesis (0–1). */
+  importanceWeight?: number;
+  /** Model's brief rationale for relevance/credibility. */
+  relevanceRationale?: string;
 };
 
 export type SynthesisPayload = {

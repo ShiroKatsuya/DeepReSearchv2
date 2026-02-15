@@ -62,9 +62,21 @@ export function adaptLiveResultsToSimulation(liveAnswer) {
     // Extract keyFindings from markdown: bullet points (- or *), numbered lists, or first 3 sentences
     const keyFindings = extractKeyFindings(content);
 
-    // Build synthesis object
+    // When content is empty but we have citations, build a minimal summary so the UI never shows a blank summary
+    let summary = (content || '').trim();
+    if (!summary && annotations.length > 0) {
+        const parts = annotations.slice(0, 5).map((ann) => {
+            const uc = ann?.url_citation ?? {};
+            const title = (uc.title || uc.url || 'Source').trim();
+            const quote = (uc.exactQuote || '').trim().slice(0, 80);
+            return quote ? `"${quote}…" (${title})` : title;
+        });
+        summary = `Based on cited sources: ${parts.join('; ')}.`;
+    }
+
+    // Build synthesis object (summary never null/undefined)
     const synthesis = {
-        summary: content,
+        summary: summary || '',
         confidence: Math.round(confidence * 100),
         evidenceLevel: 'Based on web sources and cited references',
         keyFindings,
