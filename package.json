@@ -1,0 +1,26 @@
+{
+    "name": "deepresearch-healthcare",
+    "private": true,
+    "version": "1.0.0",
+    "type": "module",
+    "scripts": {
+        "dev": "vite",
+        "dev:backend": "cd node-DeepResearch && npm run start",
+        "dev:full": "npx -y concurrently \"npm run dev\" \"npm run dev:backend\"",
+        "build": "vite build",
+        "preview": "vite preview"
+    },
+    "dependencies": {
+        "framer-motion": "^11.15.0",
+        "i18next": "^25.8.7",
+        "i18next-browser-languagedetector": "^8.2.1",
+        "lucide-react": "^0.469.0",
+        "react": "^19.0.0",
+        "react-dom": "^19.0.0",
+        "react-i18next": "^16.5.4"
+    },
+    "devDependencies": {
+        "@vitejs/plugin-react": "^4.3.4",
+        "vite": "^6.0.0"
+    }
+}

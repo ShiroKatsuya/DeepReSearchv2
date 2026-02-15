@@ -1,0 +1,7 @@
+{
+    "extends": "./tsconfig.json",
+    "exclude": [
+        "jina-ai/**/*",
+        "**/__tests__/**/*"
+    ]
+}

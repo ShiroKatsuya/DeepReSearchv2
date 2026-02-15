@@ -1,0 +1,31 @@
+# =============================================================================
+# DeepReSearch Node Backend — Environment Configuration
+# =============================================================================
+# Copy this file to .env and fill in the values.
+
+# Active LLM provider: gemini | openai | ollama | simulation
+LLM_PROVIDER=gemini
+
+# --- Gemini (Google AI) ---
+GEMINI_API_KEY=
+
+# --- OpenAI (optional) ---
+OPENAI_API_KEY=
+OPENAI_BASE_URL=
+
+# --- Ollama (local LLM runtime) ---
+# Default: http://localhost:11434/v1
+OLLAMA_BASE_URL=http://localhost:11434/v1
+
+# --- Jina AI (required for web search/read) ---
+JINA_API_KEY=
+
+# --- Search providers (optional, choose one) ---
+BRAVE_API_KEY=
+SERPER_API_KEY=
+
+# --- Server ---
+PORT=3000
+
+# --- Proxy (optional) ---
+# https_proxy=

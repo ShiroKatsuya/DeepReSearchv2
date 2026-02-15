@@ -1,0 +1,178 @@
+{
+    "app": {
+        "title": "DeepReSearch Kesehatan",
+        "description": "Asisten penelitian medis bertenaga AI"
+    },
+    "navbar": {
+        "features": "Fitur",
+        "howItWorks": "Cara Kerja",
+        "about": "Tentang",
+        "logo_badge": "Kesehatan",
+        "checking": "Memeriksa...",
+        "fallback": "Cadangan ({{provider}})",
+        "simulation": "Simulasi",
+        "live": "{{provider}} — {{model}}",
+        "banner": {
+            "fallback": "⚠️ Backend model tidak dapat dijangkau — berjalan dalam mode simulasi cadangan",
+            "simulation": "🔬 Berjalan dalam mode simulasi — konfigurasikan backend model langsung untuk hasil AI nyata"
+        }
+    },
+    "hero": {
+        "title": "DeepReSearch",
+        "subtitle": "Kesehatan",
+        "description": "Platform penelitian medis bertenaga AI canggih untuk profesional kesehatan, peneliti, dan mahasiswa. Dapatkan jawaban akurat dengan sitasi dari sumber medis terpercaya.",
+        "badge": "Asisten AI Medis",
+        "stats": {
+            "articles": "Artikel PubMed",
+            "journals": "Jurnal Medis",
+            "trials": "Uji Klinis"
+        }
+    },
+    "search": {
+        "placeholder": "Ajukan pertanyaan medis (misal: 'Apa pengobatan terbaru untuk Diabetes Tipe 2?')...",
+        "example_1": "Apa pengobatan terbaru untuk depresi yang resistan terhadap pengobatan?",
+        "example_2": "Efektivitas vaksin mRNA terhadap varian SARS-CoV-2 yang muncul",
+        "example_3": "Peran mikrobioma usus dalam perkembangan penyakit autoimun",
+        "example_4": "Perbandingan imunoterapi vs kemoterapi untuk kanker paru-paru non-sel kecil stadium III",
+        "button": "Cari",
+        "searching": "Mencari...",
+        "analyzing": "Menganalisis data medis...",
+        "simulating": "Menjalankan simulasi..."
+    },
+    "confidence": {
+        "high": "Kepercayaan Tinggi",
+        "moderate": "Kepercayaan Sedang",
+        "low": "Kepercayaan Rendah"
+    },
+    "evidence": {
+        "Systematic Review": "Tinjauan Sistematis",
+        "Randomized Controlled Trial": "Uji Terkontrol Acak",
+        "Clinical Guideline": "Pedoman Klinis",
+        "Cohort Study": "Studi Kohort",
+        "Observational Study": "Studi Observasional",
+        "Laboratory Study": "Studi Laboratorium",
+        "Population Study": "Studi Populasi",
+        "Review Article": "Artikel Tinjauan",
+        "Meta-Analysis": "Meta-Analisis"
+    },
+    "source": {
+        "relevance": "Relevansi",
+        "view_doi": "Lihat DOI",
+        "view_pubmed": "Lihat di PubMed",
+        "source_index": "Sumber {{index}}"
+    },
+    "status": {
+        "initializing": "Menginisialisasi...",
+        "processing": "Memproses pertanyaan...",
+        "searching_web": "Mencari di database medis...",
+        "reading_content": "Menganalisis makalah klinis...",
+        "generating_answer": "Menyusun jawaban..."
+    },
+    "results": {
+        "answer_title": "Jawaban Penelitian",
+        "sources_title": "Sumber Medis",
+        "confidence": "Skor Kepercayaan",
+        "view_source": "Lihat Sumber",
+        "new_search": "Pencarian Baru",
+        "complete": "Penelitian Selesai",
+        "summary_title": "Ringkasan Berbasis Bukti",
+        "confidence_title": "Skor Kepercayaan",
+        "confidence_note": "Berdasarkan kualitas bukti, desain studi, konsistensi, dan keandalan sumber",
+        "findings": "Temuan Utama",
+        "limitations": "Keterbatasan & Pertimbangan",
+        "sources": "Sumber"
+    },
+    "features": {
+        "section_title": "Dibuat untuk <1>Penelitian Kesehatan</1>",
+        "section_subtitle": "Setiap fitur dirancang dengan mempertimbangkan profesional medis dan peneliti. Presisi, kepercayaan, dan kualitas bukti sebagai intinya.",
+        "items": [
+            {
+                "title": "Pencarian Medis Semantik",
+                "description": "Pertanyaan bahasa alami diterjemahkan dengan ontologi medis (MeSH, SNOMED-CT) untuk pencocokan konsep yang tepat di seluruh 36M+ artikel PubMed."
+            },
+            {
+                "title": "Peringkat Berbasis Bukti",
+                "description": "Dokumen diberi peringkat berdasarkan hierarki bukti — tinjauan sistematis dan RCT diberi bobot lebih tinggi daripada studi observasional. Kebaruan dan faktor dampak dipertimbangkan."
+            },
+            {
+                "title": "Sintesis Multi-Sumber",
+                "description": "Referensi silang temuan dari PubMed, Perpustakaan Cochrane, ClinicalTrials.gov, dan EMBASE untuk membangun ringkasan komprehensif yang didukung sitasi."
+            },
+            {
+                "title": "Integrasi Uji Klinis",
+                "description": "Secara otomatis memunculkan uji klinis yang relevan yang sedang berlangsung dan telah selesai dengan pelacakan status, analisis titik akhir, dan data pendaftaran."
+            },
+            {
+                "title": "Arsitektur Kepatuhan HIPAA",
+                "description": "Enkripsi ujung-ke-ujung, pencatatan audit, dan penanganan data yang dirancang untuk memenuhi persyaratan peraturan kesehatan, GDPR, dan HIPAA."
+            },
+            {
+                "title": "Pembaruan Real-Time",
+                "description": "Pemantauan terus-menerus terhadap publikasi dan pracetak baru. Dapatkan peringatan saat bukti baru memengaruhi pertanyaan penelitian Anda."
+            }
+        ]
+    },
+    "footer": {
+        "tagline": "Penelitian Mendalam Bertenaga AI untuk Kesehatan. Mengubah cara profesional medis menemukan, mengevaluasi, dan menyintesis bukti klinis.",
+        "platform": "Platform",
+        "features": "Fitur",
+        "howItWorks": "Cara Kerja",
+        "documentation": "Dokumentasi",
+        "apiAccess": "Akses API",
+        "resources": "Sumber Daya",
+        "contact": "Kontak",
+        "compliance": {
+            "hipaa": "Kepatuhan HIPAA",
+            "gdpr": "Siap GDPR",
+            "fda": "FDA 21 CFR Bagian 11"
+        },
+        "disclaimer": "<0>⚠️</0> <1>Mode Simulasi:</1> Aplikasi ini mendemonstrasikan alur kerja DeepReSearch menggunakan data simulasi. Tidak ditujukan untuk pengambilan keputusan klinis. Selalu konsultasikan dengan profesional kesehatan yang berkualifikasi.",
+        "copyright": "© {{year}} DeepReSearch Kesehatan. Hak cipta dilindungi undang-undang."
+    },
+    "simulation": {
+        "step_1": "Menganalisis maksud pertanyaan...",
+        "step_2": "Mencari di database medis terpercaya...",
+        "step_3": "Menyaring konten peer-review...",
+        "step_4": "Mengekstrak temuan klinis utama...",
+        "step_5": "Menyusun jawaban komprehensif...",
+        "live_title": "Penelitian Mendalam Langsung",
+        "live_badge": "LANGSUNG",
+        "searching": "Mencari:",
+        "reading": "Membaca:",
+        "connecting": "Menghubungkan ke backend penelitian...",
+        "progress_title": "Penelitian Mendalam Sedang Berlangsung",
+        "analyzing": "Menganalisis:",
+        "steps": [
+            {
+                "title": "Analisis Pertanyaan & Ekstraksi Konsep",
+                "concepts": "Konsep Medis Teridentifikasi:",
+                "terms": "Istilah Pencarian yang Diperluas:"
+            },
+            {
+                "title": "Pengambilan Vektor Semantik",
+                "scanned": "Artikel Dipindai",
+                "found": "Relevan Ditemukan",
+                "searching": "Mencari...",
+                "retrieved": "✓ Diambil"
+            },
+            {
+                "title": "Peringkat Relevansi & Penilaian"
+            },
+            {
+                "title": "Ekstraksi Bukti",
+                "extracted": "Diekstraksi dari {{count}} sumber dengan validasi referensi silang"
+            },
+            {
+                "title": "Sintesis & Pembuatan Ringkasan",
+                "generating": "Menghasilkan sintesis berbasis bukti..."
+            }
+        ]
+    },
+    "error": {
+        "generic": "Terjadi kesalahan. Silakan coba lagi.",
+        "network": "Kesalahan jaringan. Periksa koneksi Anda.",
+        "api_connection": "Tidak dapat terhubung ke mesin penelitian.",
+        "search_failed": "Pencarian gagal. Silakan coba pertanyaan lain.",
+        "simulation_failed": "Kesalahan simulasi. Memulai ulang..."
+    }
+}

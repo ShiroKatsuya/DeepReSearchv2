@@ -1,0 +1,178 @@
+{
+    "app": {
+        "title": "DeepReSearch Healthcare",
+        "description": "AI-powered medical research assistant"
+    },
+    "navbar": {
+        "features": "Features",
+        "howItWorks": "How It Works",
+        "about": "About",
+        "logo_badge": "Healthcare",
+        "checking": "Checking...",
+        "fallback": "Fallback ({{provider}})",
+        "simulation": "Simulation",
+        "live": "{{provider}} — {{model}}",
+        "banner": {
+            "fallback": "⚠️ Model backend unreachable — running in fallback simulation mode",
+            "simulation": "🔬 Running in simulation mode — configure a live model backend for real AI results"
+        }
+    },
+    "hero": {
+        "title": "DeepReSearch",
+        "subtitle": "Healthcare",
+        "description": "Advanced AI-powered medical research platform for healthcare professionals, researchers, and students. Get accurate, citation-backed answers from trusted medical sources.",
+        "badge": "Medical AI Assistant",
+        "stats": {
+            "articles": "PubMed Articles",
+            "journals": "Medical Journals",
+            "trials": "Clinical Trials"
+        }
+    },
+    "search": {
+        "placeholder": "Ask a medical question (e.g., 'What are the latest treatments for Type 2 Diabetes?')...",
+        "example_1": "What are the latest treatments for treatment-resistant depression?",
+        "example_2": "Effectiveness of mRNA vaccines against emerging SARS-CoV-2 variants",
+        "example_3": "Role of gut microbiome in autoimmune disease progression",
+        "example_4": "Comparison of immunotherapy vs chemotherapy for stage III non-small cell lung cancer",
+        "button": "Research",
+        "searching": "Searching...",
+        "analyzing": "Analyzing medical data...",
+        "simulating": "Running simulation..."
+    },
+    "status": {
+        "initializing": "Initializing...",
+        "processing": "Processing query...",
+        "searching_web": "Searching medical databases...",
+        "reading_content": "Analyzing clinical papers...",
+        "generating_answer": "Synthesizing answer..."
+    },
+    "results": {
+        "answer_title": "Research Answer",
+        "sources_title": "Medical Sources",
+        "confidence": "Confidence Score",
+        "view_source": "View Source",
+        "new_search": "New Search",
+        "complete": "Research Complete",
+        "summary_title": "Evidence-Based Summary",
+        "confidence_title": "Confidence Score",
+        "confidence_note": "Based on evidence quality, study design, consistency, and source reliability",
+        "findings": "Key Findings",
+        "limitations": "Limitations & Considerations",
+        "sources": "Sources"
+    },
+    "features": {
+        "section_title": "Built for <1>Healthcare Research</1>",
+        "section_subtitle": "Every feature designed with medical professionals and researchers in mind. Precision, trust, and evidence quality at the core.",
+        "items": [
+            {
+                "title": "Semantic Medical Search",
+                "description": "Natural language queries interpreted with medical ontology (MeSH, SNOMED-CT) for precise concept matching across 36M+ PubMed articles."
+            },
+            {
+                "title": "Evidence-Based Ranking",
+                "description": "Documents ranked by evidence hierarchy — systematic reviews and RCTs weighted higher than observational studies. Recency and impact factor considered."
+            },
+            {
+                "title": "Multi-Source Synthesis",
+                "description": "Cross-references findings from PubMed, Cochrane Library, ClinicalTrials.gov, and EMBASE to build comprehensive, citation-backed summaries."
+            },
+            {
+                "title": "Clinical Trial Integration",
+                "description": "Automatically surfaces relevant ongoing and completed clinical trials with status tracking, endpoint analysis, and enrollment data."
+            },
+            {
+                "title": "HIPAA-Compliant Architecture",
+                "description": "End-to-end encryption, audit logging, and data handling designed to meet HIPAA, GDPR, and healthcare regulatory requirements."
+            },
+            {
+                "title": "Real-Time Updates",
+                "description": "Continuous monitoring of new publications and preprints. Get alerts when new evidence impacts your research queries."
+            }
+        ]
+    },
+    "footer": {
+        "tagline": "AI-Powered Deep Research for Healthcare. Transforming how medical professionals discover, evaluate, and synthesize clinical evidence.",
+        "platform": "Platform",
+        "features": "Features",
+        "howItWorks": "How It Works",
+        "documentation": "Documentation",
+        "apiAccess": "API Access",
+        "resources": "Resources",
+        "contact": "Contact",
+        "compliance": {
+            "hipaa": "HIPAA Compliant",
+            "gdpr": "GDPR Ready",
+            "fda": "FDA 21 CFR Part 11"
+        },
+        "disclaimer": "<0>⚠️</0> <1>Simulation Mode:</1> This application demonstrates the DeepReSearch workflow using simulated data. Not intended for clinical decision-making. Always consult qualified healthcare professionals.",
+        "copyright": "© {{year}} DeepReSearch Healthcare. All rights reserved."
+    },
+    "simulation": {
+        "step_1": "Analyzing query intent...",
+        "step_2": "Searching trusted medical databases...",
+        "step_3": "Filtering for peer-reviewed content...",
+        "step_4": "Extracting key clinical findings...",
+        "step_5": "Synthesizing comprehensive answer...",
+        "live_title": "Live Deep Research",
+        "live_badge": "LIVE",
+        "searching": "Searching:",
+        "reading": "Reading:",
+        "connecting": "Connecting to research backend...",
+        "progress_title": "Deep Research in Progress",
+        "analyzing": "Analyzing:",
+        "steps": [
+            {
+                "title": "Query Analysis & Concept Extraction",
+                "concepts": "Identified Medical Concepts:",
+                "terms": "Expanded Search Terms:"
+            },
+            {
+                "title": "Semantic Vector Retrieval",
+                "scanned": "Articles Scanned",
+                "found": "Relevant Found",
+                "searching": "Searching...",
+                "retrieved": "✓ Retrieved"
+            },
+            {
+                "title": "Relevance Ranking & Scoring"
+            },
+            {
+                "title": "Evidence Extraction",
+                "extracted": "Extracted from {{count}} sources with cross-reference validation"
+            },
+            {
+                "title": "Synthesis & Summary Generation",
+                "generating": "Generating evidence-based synthesis..."
+            }
+        ]
+    },
+    "error": {
+        "generic": "An error occurred. Please try again.",
+        "network": "Network error. Please check your connection.",
+        "api_connection": "Could not connect to the research engine.",
+        "search_failed": "Search failed. Please try a different query.",
+        "simulation_failed": "Simulation error. Restarting..."
+    },
+    "confidence": {
+        "high": "High Confidence",
+        "moderate": "Moderate Confidence",
+        "low": "Low Confidence"
+    },
+    "evidence": {
+        "Systematic Review": "Systematic Review",
+        "Randomized Controlled Trial": "Randomized Controlled Trial",
+        "Clinical Guideline": "Clinical Guideline",
+        "Cohort Study": "Cohort Study",
+        "Observational Study": "Observational Study",
+        "Laboratory Study": "Laboratory Study",
+        "Population Study": "Population Study",
+        "Review Article": "Review Article",
+        "Meta-Analysis": "Meta-Analysis"
+    },
+    "source": {
+        "relevance": "Relevance",
+        "view_doi": "View DOI",
+        "view_pubmed": "View on PubMed",
+        "source_index": "Source {{index}}"
+    }
+}
